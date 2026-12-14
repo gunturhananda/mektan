@@ -2460,12 +2460,14 @@ function buildMMBlockSpecs(R) {
     });
   }
 
-  // 2. Atterberg (sesuai foto: X 1 kotak = 5 pukulan [0..40], Y 0 di bawah + 1 kotak = 21,8 lalu 0,2%/ktk)
+  // 2. Atterberg (otomatis pilih 0,2 / 0,5 / 1,0 % per kotak agar selalu proporsional 8..14 kotak tinggi)
   {
     const xStep = s('mm_atterberg', 'xStep', 5);
-    const yStep = s('mm_atterberg', 'yStep', 0.2);
-    const cols = Math.max(8, mmStepCeil(40, 0, xStep));
     const ws = R.atterberg.llRows.map(r => r.w);
+    const wSpan = Math.max(...ws, R.atterberg.LL) - Math.min(...ws, R.atterberg.LL);
+    const autoYStep = wSpan > 4.2 ? 1.0 : (wSpan > 2.0 ? 0.5 : 0.2);
+    const yStep = s('mm_atterberg', 'yStep', autoYStep);
+    const cols = Math.max(8, mmStepCeil(40, 0, xStep));
     const firstTick = +(Math.floor((Math.min(...ws, R.atterberg.LL) - 0.02) / yStep) * yStep).toFixed(4);
     const yMin = +(firstTick - yStep).toFixed(4);
     const rows = Math.max(9, mmStepCeil(Math.max(...ws, R.atterberg.LL) + yStep * 0.6, yMin, yStep));
@@ -2476,9 +2478,9 @@ function buildMMBlockSpecs(R) {
     specs.push({
       id: 'mm_atterberg', tabId: 'atterberg', category: 'Atterberg',
       title: 'Atterberg — Kurva Aliran Batas Cair (Flow Curve)',
-      photoNote: `Sesuai foto MM Block: 1 kotak X = 5 pukulan (N=25 di kotak ke-5) • Sumbu Y mulai 0 (// break), kotak ke-1 = ${fmt(firstTick, 1)}%, lalu +${fmt(yStep, 1)}%/kotak.`,
+      photoNote: `Sesuai foto MM Block: 1 kotak X = ${fmt(xStep, 0)} pukulan (N=25 di kotak ke-${fmt(25 / xStep, 1).replace(/,0$/, '')}) • Sumbu Y mulai 0 (// break), kotak ke-1 = ${fmt(firstTick, yStep >= 1 ? 0 : 1)}%, lalu +${fmt(yStep, yStep >= 1 ? 0 : 1)}%/kotak.`,
       xAxis: { label: 'Jumlah Pukulan (N)', min: 0, max: +(cols * xStep).toFixed(4), stepPerBox: xStep, labelEvery: 1, decimals: 0, scaleType: 'linear', presets: [5, 4] },
-      yAxis: { label: 'Kadar Air w (%)', min: yMin, max: yMax, stepPerBox: yStep, labelEvery: 1, decimals: yStep < 0.5 ? 1 : 2, reverse: false, brokenStart: true, zeroBase: true, presets: [0.2, 0.5, 1.0] },
+      yAxis: { label: 'Kadar Air w (%)', min: yMin, max: yMax, stepPerBox: yStep, labelEvery: 1, decimals: yStep >= 1 ? 0 : 1, reverse: false, brokenStart: true, zeroBase: true, presets: [0.2, 0.5, 1.0] },
       series: [
         { name: 'Garis Regresi', color: '#1e3a8a', lineWidth: 2, pointRadius: 0, showLine: true, showPoints: false, clickable: false, points: linePts },
         { name: 'Garis Bantu N=25 → LL', color: '#dc2626', lineWidth: 1.8, dash: [6, 4], pointRadius: 0, showLine: true, showPoints: false, clickable: false, points: [{ x: 25, y: yMin }, { x: 25, y: R.atterberg.LL }, { x: 0, y: R.atterberg.LL }] },
@@ -2558,7 +2560,7 @@ function buildMMBlockSpecs(R) {
     cbrDefs.forEach(cd => {
       const st = R.cbr.sets[cd.idx];
       const bMax = Math.max(...st.beban);
-      const autoDefY = (cd.idx === 1 && bMax > 2.5) ? 0.2 : cd.defY;
+      const autoDefY = (cd.idx === 1 && bMax > 1.9) ? 0.2 : cd.defY;
       const xStep = s(cd.id, 'xStep', 1);
       const yStep = s(cd.id, 'yStep', autoDefY);
       const cols = Math.max(14, mmStepCeil(14, 0, xStep));
