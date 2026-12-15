@@ -2216,7 +2216,7 @@ function getChartSpecsForTab(tabId, R) {
         config: {
           type: 'scatter',
           data: { datasets: [{ label: '% Lolos Analisa Saringan', data: R.ansar.rows.filter(r=>r.mm>0 && r.mm<=4.75).map(r=>({x:r.mm, y:r.pctLolos})), showLine: true, borderColor: '#1d4ed8', backgroundColor: '#1d4ed8', pointRadius: 4, tension: 0 }] },
-          options: baseOpts(`Grafik Gradasi Butiran — Analisa Saringan [Δ=${fmt(R.delta,2)}]`, 'Diameter Butiran (mm, log 0,001 → 10)', 'Persen Lolos (%)', { x: { type: 'logarithmic', reverse: false, min: 0.001, max: 10 }, y: { min: 0, max: 100 } })
+          options: baseOpts(`Grafik Gradasi Butiran — Analisa Saringan [Δ=${fmt(R.delta,2)}]`, 'Diameter Butiran (mm, log 0,001 → 10)', 'Persen Lolos (%)', { x: { type: 'logarithmic', reverse: false, min: 0.001, max: 10 }, y: { min: 0, max: 100, ticks: { stepSize: 10 } } })
         }
       }];
     case 'hidrometer': {
@@ -2235,7 +2235,7 @@ function getChartSpecsForTab(tabId, R) {
               { label: 'Kurva Gradasi Gabungan (Saringan + Hidrometer)', data: comb, showLine: true, borderColor: '#1d4ed8', backgroundColor: '#1d4ed8', pointRadius: 3.5, tension: 0 }
             ]
           },
-          options: baseOpts(`Grafik Gradasi Gabungan Saringan & Hidrometer [Δ=${fmt(R.delta,2)}]`, hydroXLabel, 'Persen Lolos (%)', { x: { type: 'logarithmic', reverse: false, min: hydroXMin, max: 10 }, y: { min: 0, max: 100 } })
+          options: baseOpts(`Grafik Gradasi Gabungan Saringan & Hidrometer [Δ=${fmt(R.delta,2)}]`, hydroXLabel, 'Persen Lolos (%)', { x: { type: 'logarithmic', reverse: false, min: hydroXMin, max: 10 }, y: { min: 0, max: 100, ticks: { stepSize: 10 } } })
         }
       }];
     }
@@ -2392,6 +2392,85 @@ function formatKotakMm(boxesRaw, dirText, refText) {
   };
 }
 
+function fmtDecadeEdge(v) {
+  if (v >= 10) return '10.000';
+  if (v >= 1) return '1.000';
+  if (v >= 0.1) return '0.100';
+  if (v >= 0.01) return '0.010';
+  if (v >= 0.001) return '0.001';
+  return '0.0001';
+}
+
+function formatSemiLogPos(dMm, pctLolos, xAxis, yAxis) {
+  const safeD = Math.max(dMm, 1e-9);
+  const k = safeD >= 10 ? 0 : Math.floor(Math.log10(safeD) + 1e-9);
+  const decLow = Math.pow(10, k);
+  const decHigh = decLow * 10;
+  const mult = Math.max(1, Math.min(10, safeD / decLow));
+  const decFracPct = Math.max(0, Math.min(100, (Math.log10(safeD) - k) * 100));
+  const zone = safeD >= 4.75 ? 'Gravel'
+    : safeD >= 0.425 ? 'Sand Kasar-Sedang'
+    : safeD >= 0.075 ? 'Sand Halus'
+    : safeD >= 0.002 ? 'Silt (Lanau)'
+    : 'Clay (Lempung)';
+  const outLeft = safeD < xAxis.min - 1e-9;
+  const outRight = safeD > xAxis.max + 1e-9;
+  const rangeStr = `${fmtDecadeEdge(decLow)}–${fmtDecadeEdge(decHigh)} mm`;
+
+  const stepY = yAxis.stepPerBox || 10;
+  const clampedY = Math.max(yAxis.min, Math.min(yAxis.max, pctLolos));
+  let rowLow = Math.floor((clampedY + 1e-9) / stepY) * stepY;
+  if (rowLow >= yAxis.max) rowLow = Math.max(yAxis.min, yAxis.max - stepY);
+  const rowHigh = +(rowLow + stepY).toFixed(2);
+  const remY = +(clampedY - rowLow).toFixed(2);
+  const fracY = Math.max(0, Math.min(100, (remY / stepY) * 100));
+
+  return {
+    posX: {
+      short: `Dekade ${rangeStr} • garis ${fmt(mult, 2)}`,
+      detail: `${outLeft ? `⚠ Di kiri batas ${fmtDecadeEdge(xAxis.min)} (${fmt(Math.log10(safeD / xAxis.min), 2)} dekade) • ` : outRight ? '⚠ Di kanan batas 10.000 • ' : ''}Dekade ${rangeStr} [${zone}] • garis ${fmt(mult, 2)} (${fmt(decFracPct, 1)}% lebar dekade)`
+    },
+    posY: {
+      short: `Baris ${rowLow}–${rowHigh}% (+${fmt(remY, 2)}%)`,
+      detail: `Baris ${rowLow}–${rowHigh}% (+${fmt(remY, 2)}% = ${fmt(fracY, 0)}% tinggi sel dr garis ${rowLow}%)`
+    }
+  };
+}
+
+function interpPctAtDiameter(ptsDesc, targetD) {
+  for (let i = 0; i < ptsDesc.length - 1; i++) {
+    const a = ptsDesc[i], b = ptsDesc[i + 1];
+    if ((a.mm >= targetD && b.mm <= targetD) || (a.mm <= targetD && b.mm >= targetD)) {
+      const la = Math.log10(a.mm), lb = Math.log10(b.mm), lt = Math.log10(targetD);
+      if (Math.abs(la - lb) < 1e-9) return a.p;
+      return b.p + ((lt - lb) / (la - lb)) * (a.p - b.p);
+    }
+  }
+  return null;
+}
+
+function buildGradasiCatatan(R, isHydro) {
+  const row4 = R.ansar.rows.find(r => Math.abs(r.mm - 4.75) < 0.05);
+  const p4 = row4 ? row4.pctLolos : 100;
+  const p200 = R.ansar.lolos200;
+  const gravel = Math.max(0, 100 - p4);
+  const sand = Math.max(0, p4 - p200);
+  if (!isHydro) {
+    return {
+      clay: null, silt: null, fines: p200, sand, gravel,
+      d10: null, d30: R.ansar.d30, d60: R.ansar.d60, cu: null, cc: null
+    };
+  }
+  const pClay = interpPctAtDiameter(R.hidrometer.combinedPts, 0.002);
+  const clay = pClay !== null ? Math.max(0, Math.min(p200, pClay)) : null;
+  const silt = clay !== null ? Math.max(0, p200 - clay) : null;
+  return {
+    clay, silt, fines: p200, sand, gravel,
+    d10: R.hidrometer.d10, d30: R.hidrometer.d30, d60: R.hidrometer.d60,
+    cu: R.hidrometer.cu, cc: R.hidrometer.cc
+  };
+}
+
 function getMMScaleVal(specId, axisKey, fallback) {
   const c = state.mmCustomScales && state.mmCustomScales[specId];
   return (c && Number.isFinite(c[axisKey]) && c[axisKey] > 0) ? c[axisKey] : fallback;
@@ -2490,39 +2569,43 @@ function buildMMBlockSpecs(R) {
     });
   }
 
-  // 3 & 4. Ansar & Hidrometer (Log 0.001 -> 10, 4 dekade x 5 atau 4 kotak/dekade, Y 1 kotak = 10%)
+  // 3 & 4. Ansar & Hidrometer — Form Grafik Gradasi Butiran Semi-Log SNI 3423-2008 (sesuai PDF)
   {
-    const bpdA = s('mm_ansar', 'xStep', 5);
     const yStepA = s('mm_ansar', 'yStep', 10);
     const rowsA = mmStepCeil(100, 0, yStepA);
     specs.push({
-      id: 'mm_ansar', tabId: 'ansar', category: 'Ansar',
-      title: 'Analisis Saringan — Kurva Gradasi (Skala Log)',
-      photoNote: `Sumbu X logaritmik (0,001 → 10 mm) dengan ${bpdA} kotak kecil per dekade (${4 * bpdA} kotak) • Sumbu Y: 1 kotak = ${yStepA}% lolos.`,
-      xAxis: { label: 'Diameter Butiran (mm, log)', min: 0.001, max: 10, stepPerBox: bpdA, boxesPerDecade: bpdA, decimals: 3, scaleType: 'log', presets: [5, 4] },
-      yAxis: { label: 'Persen Lolos (%)', min: 0, max: +(rowsA * yStepA).toFixed(2), stepPerBox: yStepA, labelEvery: yStepA === 5 ? 2 : 1, decimals: 0, reverse: false, presets: [10, 5] },
+      id: 'mm_ansar', tabId: 'ansar', category: 'Ansar', paperMode: 'semilog',
+      title: 'Analisis Saringan (Ansar) — Grafik Gradasi Butiran SNI 3423 - 2008',
+      photoNote: `Form Semi-Log SNI 3423-2008 (4 dekade: 0.001 → 10.000 mm • sub-garis 2–9 logaritmik) • Sumbu Y Persen Lolos (0–100%, per ${yStepA}%) di kanan.`,
+      xAxis: { label: 'Diameter (mm)', min: 0.001, max: 10, stepPerBox: 1, boxesPerDecade: 1, decimals: 4, scaleType: 'log' },
+      yAxis: { label: 'Persen Lolos', min: 0, max: +(rowsA * yStepA).toFixed(2), stepPerBox: yStepA, labelEvery: yStepA === 5 ? 2 : 1, decimals: 0, reverse: false, onRight: true, presets: [10, 5] },
+      catatan: buildGradasiCatatan(R, false),
       series: [{
-        name: '% Lolos Saringan', color: '#1d4ed8', lineWidth: 2, pointRadius: 4, showLine: true, showPoints: true, clickable: true,
-        points: R.ansar.rows.filter(r => r.mm > 0 && r.mm <= 4.75).map(r => ({ x: r.mm, y: r.pctLolos, label: `Saringan ${r.no} (${fmt(r.mm, 3)} mm)` }))
+        name: '% Lolos Saringan', color: '#1d4ed8', lineWidth: 2.2, pointRadius: 4, showLine: true, showPoints: true, clickable: true,
+        points: R.ansar.rows.filter(r => r.mm > 0 && r.mm <= 4.75).map(r => ({ x: r.mm, y: r.pctLolos, label: `Saringan ${r.nama} (${fmt(r.mm, 3)} mm)` }))
       }]
     });
 
-    const bpdH = s('mm_hydro', 'xStep', 4);
+    const combPts = [
+      ...R.ansar.rows.filter(r => r.mm > 0 && r.mm <= 4.75).map(r => ({ x: r.mm, y: r.pctLolos, label: `Saringan ${r.nama} (${fmt(r.mm, 3)} mm)` })),
+      ...R.hidrometer.readings.map(r => ({ x: r.Dmm, y: r.Np, label: `Hidro t=${r.t} mnt (D=${fmt(r.Dmm, 4)} mm)` }))
+    ];
+    const hasBelow001 = Math.min(...combPts.map(p => p.x)) < 0.001 - 1e-9;
+    const xMinH = s('mm_hydro', 'xMin', 0.001);
+    const decCountH = Math.round(Math.log10(10 / xMinH));
     const yStepH = s('mm_hydro', 'yStep', 10);
     const rowsH = mmStepCeil(100, 0, yStepH);
-    const combPts = [
-      ...R.ansar.rows.filter(r => r.mm > 0 && r.mm <= 4.75).map(r => ({ x: r.mm, y: r.pctLolos, label: `Saringan ${r.no} (${fmt(r.mm, 3)} mm)` })),
-      ...R.hidrometer.readings.map(r => ({ x: r.Dmm, y: r.Np, label: `Hidro t=${r.tMin} mnt (D=${fmt(r.Dmm, 4)} mm)` }))
-    ];
-    const logMinH = Math.min(...combPts.map(p => p.x)) < 0.001 ? 0.0001 : 0.001;
-    const decCountH = Math.round(Math.log10(10 / logMinH));
     specs.push({
-      id: 'mm_hydro', tabId: 'hidrometer', category: 'Hidrometer',
-      title: 'Hidrometer (Anhid) — Gradasi Gabungan Saringan + Hidrometer',
-      photoNote: `Sumbu X logaritmik (${fmt(logMinH, 4).replace(/0+$/, '')} → 10 mm) ${bpdH} kotak/dekade (${decCountH * bpdH} kotak) • Sumbu Y: 1 kotak = ${yStepH}% lolos.`,
-      xAxis: { label: 'Diameter Butiran (mm, log)', min: logMinH, max: 10, stepPerBox: bpdH, boxesPerDecade: bpdH, decimals: 4, scaleType: 'log', presets: [4, 5] },
-      yAxis: { label: 'Persen Lolos (%)', min: 0, max: +(rowsH * yStepH).toFixed(2), stepPerBox: yStepH, labelEvery: yStepH === 5 ? 2 : 1, decimals: 0, reverse: false, presets: [10, 5] },
-      series: [{ name: 'Kurva Gabungan', color: '#1d4ed8', lineWidth: 2, pointRadius: 3.8, showLine: true, showPoints: true, clickable: true, points: combPts }]
+      id: 'mm_hydro', tabId: 'hidrometer', category: 'Hidrometer', paperMode: 'semilog',
+      title: 'Hidrometer (Anhid) — Grafik Gradasi Butiran SNI 3423 - 2008',
+      photoNote: `Form Semi-Log SNI 3423-2008 (${decCountH} dekade: ${fmtDecadeEdge(xMinH)} → 10.000 mm • sub-garis 2–9 logaritmik) • Sumbu Y Persen Lolos (0–100%, per ${yStepH}%) di kanan.`,
+      xAxis: {
+        label: 'Diameter (mm)', min: xMinH, max: 10, stepPerBox: 1, boxesPerDecade: 1, decimals: 4, scaleType: 'log',
+        minPresets: hasBelow001 ? [[0.001, '0.001 → 10.000 (Form UNJA • 4 Dekade)'], [0.0001, '0.0001 → 10.000 (5 Dekade • Muat t=2880)']] : null
+      },
+      yAxis: { label: 'Persen Lolos', min: 0, max: +(rowsH * yStepH).toFixed(2), stepPerBox: yStepH, labelEvery: yStepH === 5 ? 2 : 1, decimals: 0, reverse: false, onRight: true, presets: [10, 5] },
+      catatan: buildGradasiCatatan(R, true),
+      series: [{ name: 'Kurva Gabungan Saringan + Hidrometer', color: '#1d4ed8', lineWidth: 2.2, pointRadius: 3.8, showLine: true, showPoints: true, clickable: true, points: combPts }]
     });
   }
 
@@ -2698,6 +2781,23 @@ function buildMMBlockSpecs(R) {
 }
 
 function mmSpecGeometry(spec, U) {
+  if (spec.paperMode === 'semilog') {
+    const decades = Math.round(Math.log10(spec.xAxis.max / spec.xAxis.min));
+    const decW = Math.round(5.6 * U);
+    const plotW = decades * decW;
+    // Proporsi exact form ansar anhid.pdf (5733 x 1681 px untuk 4 dekade x 100%)
+    const plotH = Math.round((4 * decW) / 3.4105);
+    const rows = Math.round((spec.yAxis.max - spec.yAxis.min) / spec.yAxis.stepPerBox);
+    const rowH = plotH / rows;
+    const padLeftPx = 56, padTopPx = 82, padRightPx = 58, padBottomPx = 58;
+    return {
+      paperMode: 'semilog',
+      U, decades, decW, cols: decades, rows, rowH,
+      plotX: padLeftPx, plotY: padTopPx, plotW, plotH,
+      cssW: padLeftPx + plotW + padRightPx,
+      cssH: padTopPx + plotH + padBottomPx
+    };
+  }
   const cols = spec.xAxis.scaleType === 'log'
     ? Math.round(Math.log10(spec.xAxis.max / spec.xAxis.min)) * spec.xAxis.boxesPerDecade
     : Math.round((spec.xAxis.max - spec.xAxis.min) / spec.xAxis.stepPerBox);
@@ -2708,6 +2808,7 @@ function mmSpecGeometry(spec, U) {
   const plotW = cols * U;
   const plotH = rows * U;
   return {
+    paperMode: 'mm',
     U, cols, rows, padL, padT, padR, padB,
     plotX, plotY, plotW, plotH,
     cssW: (padL + cols + padR) * U,
@@ -2718,7 +2819,7 @@ function mmSpecGeometry(spec, U) {
 function mmValToBoxes(val, spec, ser) {
   const axX = (ser && ser.xAxisScale === 'secondary' && spec.xAxis2) ? spec.xAxis2 : spec.xAxis;
   const bx = axX.scaleType === 'log'
-    ? (Math.log10(Math.max(val.x, 1e-9)) - Math.log10(axX.min)) * axX.boxesPerDecade
+    ? (Math.log10(Math.max(val.x, 1e-9)) - Math.log10(axX.min)) * (spec.paperMode === 'semilog' ? 1 : axX.boxesPerDecade)
     : (val.x - axX.min) / axX.stepPerBox;
   const by = (val.y - spec.yAxis.min) / spec.yAxis.stepPerBox;
   return { bx, by };
@@ -2726,6 +2827,13 @@ function mmValToBoxes(val, spec, ser) {
 
 function mmValToPx(val, spec, geom, ser) {
   const { bx, by } = mmValToBoxes(val, spec, ser);
+  if (geom.paperMode === 'semilog') {
+    return {
+      px: geom.plotX + bx * geom.decW,
+      py: geom.plotY + geom.plotH - by * geom.rowH,
+      bx, by
+    };
+  }
   const px = geom.plotX + bx * geom.U;
   const py = spec.yAxis.reverse
     ? geom.plotY + by * geom.U
@@ -2734,6 +2842,13 @@ function mmValToPx(val, spec, geom, ser) {
 }
 
 function mmPxToVal(px, py, spec, geom) {
+  if (geom.paperMode === 'semilog') {
+    const bx = (px - geom.plotX) / geom.decW;
+    const x = Math.pow(10, Math.log10(spec.xAxis.min) + bx);
+    const by = (geom.plotY + geom.plotH - py) / geom.rowH;
+    const y = spec.yAxis.min + by * spec.yAxis.stepPerBox;
+    return { x, y, bx, by };
+  }
   const bx = (px - geom.plotX) / geom.U;
   const x = spec.xAxis.scaleType === 'log'
     ? Math.pow(10, Math.log10(spec.xAxis.min) + bx / spec.xAxis.boxesPerDecade)
@@ -2745,7 +2860,256 @@ function mmPxToVal(px, py, spec, geom) {
   return { x, y, bx, by };
 }
 
+function drawPlotSeriesAndTargets(ctx, spec, geom) {
+  const { U, plotX, plotY, plotW, plotH } = geom;
+  const targets = [];
+  const isSemi = spec.paperMode === 'semilog';
+  spec.series.forEach(ser => {
+    const mapped = ser.points.map((pt, idx) => {
+      const pos = mmValToPx(pt, spec, geom, ser);
+      return { ...pt, ...pos, serName: ser.name, color: ser.color, idx, xAxisScale: ser.xAxisScale || 'primary' };
+    });
+
+    if (ser.showLine && mapped.length >= 2) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(plotX - 2, plotY - 2, plotW + 4, plotH + 4); ctx.clip();
+      ctx.strokeStyle = ser.color;
+      ctx.lineWidth = ser.lineWidth || 2;
+      ctx.setLineDash(ser.dash || []);
+      ctx.beginPath();
+      mapped.forEach((m, i) => {
+        if (i === 0) ctx.moveTo(m.px, m.py); else ctx.lineTo(m.px, m.py);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (ser.showPoints) {
+      const baseR = Number.isFinite(state.mmPointRadius) ? state.mmPointRadius : 1.5;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(plotX - 10, plotY - 10, plotW + 20, plotH + 20); ctx.clip();
+      mapped.forEach(m => {
+        const inside = m.px >= plotX - 4 && m.px <= plotX + plotW + 4 && m.py >= plotY - 4 && m.py <= plotY + plotH + 4;
+        if (!inside) return;
+        const r = ser.pointShape === 'diamond' ? Math.max(1.2, +(baseR * 1.25).toFixed(2)) : baseR;
+        ctx.fillStyle = m.isHelper ? '#ffffff' : ser.color;
+        ctx.strokeStyle = ser.color;
+        ctx.lineWidth = r <= 1.2 ? 0.9 : (r <= 2.2 ? 1.2 : 1.6);
+        ctx.beginPath();
+        if (ser.pointShape === 'diamond') {
+          ctx.moveTo(m.px, m.py - r); ctx.lineTo(m.px + r, m.py); ctx.lineTo(m.px, m.py + r); ctx.lineTo(m.px - r, m.py); ctx.closePath();
+        } else {
+          ctx.arc(m.px, m.py, r, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        ctx.stroke();
+        if (state.mmShowLabels && mapped.length <= 22 && !m.isHelper) {
+          ctx.font = '600 9px Inter, sans-serif';
+          ctx.fillStyle = '#0f172a';
+          ctx.fillText(String(m.idx + 1), m.px + r + 3, m.py - r - 3);
+        }
+      });
+      ctx.restore();
+    }
+
+    if (ser.clickable !== false) {
+      mapped.forEach(m => {
+        const inPlotX = m.px >= plotX - 2 && m.px <= plotX + plotW + 2;
+        const inPlotY = m.py >= plotY - 2 && m.py <= plotY + plotH + 2;
+        const inside = inPlotX && inPlotY;
+        if (!inside && !isSemi) return;
+        if (isSemi) {
+          const semiPos = formatSemiLogPos(m.x, m.y, spec.xAxis, spec.yAxis);
+          targets.push({ ...m, outOfRange: !inside, posX: semiPos.posX, posY: semiPos.posY });
+        } else {
+          const dirY = spec.yAxis.reverse ? 'ke bawah' : 'ke atas';
+          const isSec = m.xAxisScale === 'secondary' && spec.xAxis2;
+          const axUsed = isSec ? spec.xAxis2 : spec.xAxis;
+          const xRefLbl = axUsed.scaleType === 'log' ? fmt(axUsed.min, 4).replace(/0+$/, '') + ' mm' : fmt(axUsed.min, axUsed.decimals ?? 1);
+          const yRefLbl = spec.yAxis.zeroBase ? 'garis 0 (//)' : fmt(spec.yAxis.min, spec.yAxis.decimals ?? 1);
+          const posX = formatKotakMm(m.bx, 'ke kanan', xRefLbl);
+          const posY = formatKotakMm(m.by, dirY, yRefLbl);
+          targets.push({ ...m, outOfRange: false, posX, posY });
+        }
+      });
+    }
+  });
+  return targets;
+}
+
+function drawSemiLogGradasiToCanvas(offCanvas, spec, geom, dpr) {
+  const ctx = offCanvas.getContext('2d');
+  if (!ctx || typeof ctx.beginPath !== 'function') return [];
+  const { decades, decW, rows, rowH, plotX, plotY, plotW, plotH, cssW, cssH } = geom;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  // Kertas form putih bersih + bingkai form UNJA SNI 3423-2008
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, cssW, cssH);
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 1.25;
+  ctx.strokeRect(5, 5, cssW - 10, cssH - 10);
+
+  // Area plot semi-log kuning krem (sesuai ansar anhid.pdf)
+  ctx.fillStyle = '#fbf8dc';
+  ctx.fillRect(plotX, plotY, plotW, plotH);
+
+  // Fungsi konversi D -> px ter-klip pada plot
+  const minLog = Math.log10(spec.xAxis.min);
+  const xOfD = (dMm) => plotX + (Math.log10(dMm) - minLog) * decW;
+  const clampX = (px) => Math.max(plotX, Math.min(plotX + plotW, px));
+
+  // Header klasifikasi butiran persis di atas garis saringan (Clay | Silt | Halus | Kasar-sedang | Gravel)
+  const boxTop = plotY - 68;
+  const boxH = 38;
+  const boxMid = boxTop + 16;
+  const xClay0 = clampX(xOfD(spec.xAxis.min));
+  const xClay1 = clampX(xOfD(0.002));
+  const xSilt1 = clampX(xOfD(0.075));
+  const xHalus1 = clampX(xOfD(0.425));
+  const xSand1 = clampX(xOfD(4.75));
+  const xGravel1 = clampX(xOfD(10));
+
+  ctx.save();
+  ctx.strokeStyle = '#1e293b';
+  ctx.fillStyle = '#0f172a';
+  ctx.lineWidth = 1.1;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const drawClassCell = (x0, y0, w, h, lines, fill = '#ffffff', font = 'bold 10px Inter, sans-serif') => {
+    if (w < 14) return;
+    ctx.fillStyle = fill;
+    ctx.fillRect(x0, y0, w, h);
+    ctx.strokeRect(x0, y0, w, h);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = font;
+    if (lines.length === 1) {
+      ctx.fillText(lines[0], x0 + w / 2, y0 + h / 2);
+    } else {
+      ctx.fillText(lines[0], x0 + w / 2, y0 + h / 2 - 6);
+      ctx.fillText(lines[1], x0 + w / 2, y0 + h / 2 + 6);
+    }
+  };
+
+  drawClassCell(xClay0, boxTop, xClay1 - xClay0, boxH, ['Lempung', '(Clay)'], '#ffffff', 'bold 9.5px Inter, sans-serif');
+  drawClassCell(xClay1, boxTop, xSilt1 - xClay1, boxH, ['Lanau (Silt)']);
+  // Pasir: strip atas + dua sub-kotak bawah (Halus & Kasar-sedang)
+  drawClassCell(xSilt1, boxTop, xSand1 - xSilt1, boxMid - boxTop, ['Pasir (Sand)'], '#f8fafc', 'bold 9px Inter, sans-serif');
+  drawClassCell(xSilt1, boxMid, xHalus1 - xSilt1, boxTop + boxH - boxMid, ['Halus'], '#ffffff', 'bold 9.5px Inter, sans-serif');
+  drawClassCell(xHalus1, boxMid, xSand1 - xHalus1, boxTop + boxH - boxMid, ['Kasar-sedang'], '#ffffff', 'bold 9.5px Inter, sans-serif');
+  drawClassCell(xSand1, boxTop, xGravel1 - xSand1, boxH, ['Gravel']);
+  ctx.restore();
+
+  // Penanda saringan di atas garis 100% sesuai PDF (no.200 0,075 • no.100 0,15 • no.40 • no.20 0,84 • no.10 2,0 • no.4 4,75)
+  const sieveCallouts = [
+    [0.075, 'no.200', '0,075'],
+    [0.15,  'no.100', '0,15'],
+    [0.425, 'no.40',  ''],
+    [0.84,  'no.20',  '0,84'],
+    [2.0,   'no.10',  '2,0'],
+    [4.75,  'no.4',   '4,75']
+  ];
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#1e293b';
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 0.9;
+  sieveCallouts.forEach(([dMm, lbl1, lbl2]) => {
+    const sx = xOfD(dMm);
+    if (sx < plotX - 1 || sx > plotX + plotW + 1) return;
+    ctx.beginPath(); ctx.moveTo(sx, plotY - 4); ctx.lineTo(sx, plotY); ctx.stroke();
+    ctx.font = 'bold 9.5px Inter, sans-serif';
+    ctx.fillText(lbl1, sx, lbl2 ? (plotY - 19) : (plotY - 14));
+    if (lbl2) {
+      ctx.font = '600 9px Inter, sans-serif';
+      ctx.fillText(lbl2, sx, plotY - 9);
+    }
+  });
+  ctx.restore();
+
+  // Garis grid vertikal semi-logaritmik (batas dekade 10^k + sub-garis log 2..9 persis ansar anhid.pdf)
+  ctx.save();
+  for (let dec = 0; dec < decades; dec++) {
+    for (let m = 2; m <= 9; m++) {
+      const gx = Math.round(plotX + (dec + Math.log10(m)) * decW) + 0.5;
+      ctx.strokeStyle = 'rgba(92, 87, 56, 0.72)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(gx, plotY); ctx.lineTo(gx, plotY + plotH); ctx.stroke();
+    }
+  }
+  for (let dec = 1; dec < decades; dec++) {
+    const gx = Math.round(plotX + dec * decW) + 0.5;
+    ctx.strokeStyle = 'rgba(63, 61, 40, 0.85)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(gx, plotY); ctx.lineTo(gx, plotY + plotH); ctx.stroke();
+  }
+
+  // Garis grid horizontal Persen Lolos (0..100%)
+  const stepY = spec.yAxis.stepPerBox || 10;
+  for (let r = 1; r < rows; r++) {
+    const valY = spec.yAxis.min + r * stepY;
+    const isMajor10 = Math.abs(valY % 10) < 1e-6;
+    const gy = Math.round(plotY + plotH - r * rowH) + 0.5;
+    ctx.strokeStyle = isMajor10 ? 'rgba(82, 77, 48, 0.86)' : 'rgba(115, 108, 72, 0.42)';
+    ctx.lineWidth = isMajor10 ? 1.0 : 0.7;
+    ctx.setLineDash(isMajor10 ? [] : [3, 3]);
+    ctx.beginPath(); ctx.moveTo(plotX, gy); ctx.lineTo(plotX + plotW, gy); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Bingkai plot area
+  ctx.strokeStyle = '#3f3d28';
+  ctx.lineWidth = 1.45;
+  ctx.strokeRect(plotX, plotY, plotW, plotH);
+
+  // Tick & label Sumbu X (0.001  0.010  0.100  1.000  10.000) + Diameter (mm)
+  ctx.fillStyle = '#0f172a';
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1.1;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.font = 'bold 10.5px Inter, sans-serif';
+  for (let dec = 0; dec <= decades; dec++) {
+    const val = spec.xAxis.min * Math.pow(10, dec);
+    const tx = plotX + dec * decW;
+    ctx.beginPath(); ctx.moveTo(tx, plotY + plotH); ctx.lineTo(tx, plotY + plotH + 5); ctx.stroke();
+    ctx.fillText(fmtDecadeEdge(val), tx, plotY + plotH + 11);
+  }
+  ctx.font = 'bold 11.5px Inter, sans-serif';
+  ctx.fillText(spec.xAxis.label, plotX + plotW / 2, plotY + plotH + 33);
+
+  // Tick & label Sumbu Y di SEBELAH KANAN (0..100) + judul "Persen Lolos" vertikal di KIRI (identik PDF!)
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 10.5px Inter, sans-serif';
+  const yEvery = spec.yAxis.labelEvery || 1;
+  for (let r = 0; r <= rows; r++) {
+    const ty = plotY + plotH - r * rowH;
+    ctx.beginPath(); ctx.moveTo(plotX + plotW, ty); ctx.lineTo(plotX + plotW + 6, ty); ctx.stroke();
+    if (r % yEvery === 0 || r === rows) {
+      const val = Math.round(spec.yAxis.min + r * stepY);
+      ctx.fillText(String(val), plotX + plotW + 12, ty);
+    }
+  }
+  ctx.save();
+  ctx.font = 'bold 11.5px Inter, sans-serif';
+  ctx.fillStyle = '#0f172a';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.translate(26, plotY + plotH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(spec.yAxis.label, 0, 0);
+  ctx.restore();
+  ctx.restore();
+
+  return drawPlotSeriesAndTargets(ctx, spec, geom);
+}
+
 function drawMillimeterBaseToCanvas(offCanvas, spec, geom, dpr) {
+  if (spec.paperMode === 'semilog') {
+    return drawSemiLogGradasiToCanvas(offCanvas, spec, geom, dpr);
+  }
   const ctx = offCanvas.getContext('2d');
   if (!ctx || typeof ctx.beginPath !== 'function') return [];
   const { U, cols, rows, padL, padT, padR, padB, plotX, plotY, plotW, plotH, cssW, cssH } = geom;
@@ -3007,77 +3371,13 @@ function drawMillimeterBaseToCanvas(offCanvas, spec, geom, dpr) {
   }
 
   // Draw curves & collect hover targets (clipped cleanly inside plot area!)
-  const targets = [];
-  spec.series.forEach(ser => {
-    const mapped = ser.points.map((pt, idx) => {
-      const pos = mmValToPx(pt, spec, geom, ser);
-      return { ...pt, ...pos, serName: ser.name, color: ser.color, idx, xAxisScale: ser.xAxisScale || 'primary' };
-    });
-
-    if (ser.showLine && mapped.length >= 2) {
-      ctx.save();
-      ctx.beginPath(); ctx.rect(plotX - 2, plotY - 2, plotW + 4, plotH + 4); ctx.clip();
-      ctx.strokeStyle = ser.color;
-      ctx.lineWidth = ser.lineWidth || 2;
-      ctx.setLineDash(ser.dash || []);
-      ctx.beginPath();
-      mapped.forEach((m, i) => {
-        if (i === 0) ctx.moveTo(m.px, m.py); else ctx.lineTo(m.px, m.py);
-      });
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    if (ser.showPoints) {
-      const baseR = Number.isFinite(state.mmPointRadius) ? state.mmPointRadius : 1.5;
-      ctx.save();
-      ctx.beginPath(); ctx.rect(plotX - 10, plotY - 10, plotW + 20, plotH + 20); ctx.clip();
-      mapped.forEach(m => {
-        const inside = m.px >= plotX - 4 && m.px <= plotX + plotW + 4 && m.py >= plotY - 4 && m.py <= plotY + plotH + 4;
-        if (!inside) return;
-        const r = ser.pointShape === 'diamond' ? Math.max(1.2, +(baseR * 1.25).toFixed(2)) : baseR;
-        ctx.fillStyle = m.isHelper ? '#ffffff' : ser.color;
-        ctx.strokeStyle = ser.color;
-        ctx.lineWidth = r <= 1.2 ? 0.9 : (r <= 2.2 ? 1.2 : 1.6);
-        ctx.beginPath();
-        if (ser.pointShape === 'diamond') {
-          ctx.moveTo(m.px, m.py - r); ctx.lineTo(m.px + r, m.py); ctx.lineTo(m.px, m.py + r); ctx.lineTo(m.px - r, m.py); ctx.closePath();
-        } else {
-          ctx.arc(m.px, m.py, r, 0, Math.PI * 2);
-        }
-        ctx.fill();
-        ctx.stroke();
-        if (state.mmShowLabels && mapped.length <= 18 && !m.isHelper) {
-          ctx.font = '600 9px Inter, sans-serif';
-          ctx.fillStyle = '#0f172a';
-          ctx.fillText(String(m.idx + 1), m.px + r + 3, m.py - r - 3);
-        }
-      });
-      ctx.restore();
-    }
-
-    if (ser.clickable !== false) {
-      mapped.forEach(m => {
-        const inside = m.px >= plotX - 2 && m.px <= plotX + plotW + 2 && m.py >= plotY - 2 && m.py <= plotY + plotH + 2;
-        if (!inside) return;
-        const dirY = spec.yAxis.reverse ? 'ke bawah' : 'ke atas';
-        const isSec = m.xAxisScale === 'secondary' && spec.xAxis2;
-        const axUsed = isSec ? spec.xAxis2 : spec.xAxis;
-        const xRefLbl = axUsed.scaleType === 'log' ? fmt(axUsed.min, 4).replace(/0+$/, '') + ' mm' : fmt(axUsed.min, axUsed.decimals ?? 1);
-        const yRefLbl = spec.yAxis.zeroBase ? 'garis 0 (//)' : fmt(spec.yAxis.min, spec.yAxis.decimals ?? 1);
-        const posX = formatKotakMm(m.bx, 'ke kanan', xRefLbl);
-        const posY = formatKotakMm(m.by, dirY, yRefLbl);
-        targets.push({ ...m, posX, posY });
-      });
-    }
-  });
-
-  return targets;
+  return drawPlotSeriesAndTargets(ctx, spec, geom);
 }
 
 function mountMMBlockChart(container, spec) {
   const U = state.mmBoxPx || 50;
   const geom = mmSpecGeometry(spec, U);
+  const isSemi = spec.paperMode === 'semilog';
   const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? Math.min(window.devicePixelRatio, 2) : 1;
 
   const offCanvas = document.createElement('canvas');
@@ -3085,30 +3385,62 @@ function mountMMBlockChart(container, spec) {
   offCanvas.height = Math.round(geom.cssH * dpr);
   const targets = drawMillimeterBaseToCanvas(offCanvas, spec, geom, dpr);
 
-  const presetXHtml = spec.xAxis.presets && spec.xAxis.presets.length
+  const presetXHtml = spec.xAxis.minPresets && spec.xAxis.minPresets.length
     ? `<label class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600">
-         <span>1 Ktk X:</span>
-         <select data-mm-scale="xStep" class="px-1.5 py-0.5 rounded border border-slate-300 bg-white text-slate-900 font-bold">
-           ${spec.xAxis.presets.map(p => `<option value="${p}" ${Math.abs(spec.xAxis.stepPerBox - p) < 1e-9 ? 'selected' : ''}>${spec.xAxis.scaleType === 'log' ? p + ' ktk/dekade' : fmt(p, 3).replace(/,0+$/, '')}</option>`).join('')}
+         <span>Rentang X:</span>
+         <select data-mm-scale="xMin" class="px-1.5 py-0.5 rounded border border-slate-300 bg-white text-slate-900 font-bold">
+           ${spec.xAxis.minPresets.map(([val, lbl]) => `<option value="${val}" ${Math.abs(spec.xAxis.min - val) < 1e-9 ? 'selected' : ''}>${lbl}</option>`).join('')}
          </select>
-       </label>` : '';
+       </label>`
+    : (spec.xAxis.presets && spec.xAxis.presets.length
+      ? `<label class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+           <span>1 Ktk X:</span>
+           <select data-mm-scale="xStep" class="px-1.5 py-0.5 rounded border border-slate-300 bg-white text-slate-900 font-bold">
+             ${spec.xAxis.presets.map(p => `<option value="${p}" ${Math.abs(spec.xAxis.stepPerBox - p) < 1e-9 ? 'selected' : ''}>${spec.xAxis.scaleType === 'log' ? p + ' ktk/dekade' : fmt(p, 3).replace(/,0+$/, '')}</option>`).join('')}
+           </select>
+         </label>` : '');
   const presetYHtml = spec.yAxis.presets && spec.yAxis.presets.length
     ? `<label class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600">
-         <span>1 Ktk Y:</span>
+         <span>${isSemi ? 'Interval Y:' : '1 Ktk Y:'}</span>
          <select data-mm-scale="yStep" class="px-1.5 py-0.5 rounded border border-slate-300 bg-white text-slate-900 font-bold">
-           ${spec.yAxis.presets.map(p => `<option value="${p}" ${Math.abs(spec.yAxis.stepPerBox - p) < 1e-9 ? 'selected' : ''}>${fmt(p, 3).replace(/,0+$/, '')}</option>`).join('')}
+           ${spec.yAxis.presets.map(p => `<option value="${p}" ${Math.abs(spec.yAxis.stepPerBox - p) < 1e-9 ? 'selected' : ''}>${isSemi ? fmt(p, 0) + '%' : fmt(p, 3).replace(/,0+$/, '')}</option>`).join('')}
          </select>
        </label>` : '';
 
+  const cat = spec.catatan;
+  const catatanHtml = cat ? `
+    <div class="px-4 py-2.5 bg-amber-50/60 border-t border-amber-200/80 text-[11.5px] text-slate-800 flex flex-wrap items-center gap-x-6 gap-y-1">
+      <span class="font-extrabold text-amber-900 uppercase tracking-wide">Catatan Form:</span>
+      ${cat.clay !== null ? `<span>Clay = <b class="font-mono">${fmt(cat.clay, 2)}%</b></span>` : ''}
+      ${cat.silt !== null ? `<span>Silt = <b class="font-mono">${fmt(cat.silt, 2)}%</b></span>` : `<span>Lanau+Lempung (&lt;0,075) = <b class="font-mono">${fmt(cat.fines, 2)}%</b></span>`}
+      <span>Sand = <b class="font-mono">${fmt(cat.sand, 2)}%</b></span>
+      <span>Gravel = <b class="font-mono">${fmt(cat.gravel, 2)}%</b></span>
+      <span>D<sub>10</sub> = <b class="font-mono">${cat.d10 ? fmt(cat.d10, 4) + ' mm' : '— (lihat Anhid)'}</b></span>
+      <span>D<sub>30</sub> = <b class="font-mono">${cat.d30 ? fmt(cat.d30, 4) + ' mm' : '—'}</b></span>
+      <span>D<sub>60</sub> = <b class="font-mono">${cat.d60 ? fmt(cat.d60, 4) + ' mm' : '—'}</b></span>
+      <span>Cu = <b class="font-mono">${cat.cu ? fmt(cat.cu, 2) : '—'}</b></span>
+      <span>Cc = <b class="font-mono">${cat.cc ? fmt(cat.cc, 2) : '—'}</b></span>
+    </div>
+  ` : '';
+
+  const themeBorder = isSemi ? 'border-amber-300' : 'border-emerald-200';
+  const themeHeadBg = isSemi ? 'bg-amber-50/80 border-amber-200' : 'bg-emerald-50/80 border-emerald-200';
+  const themeBadge = isSemi ? 'bg-amber-700' : 'bg-emerald-700';
+  const themeSubText = isSemi ? 'text-amber-950' : 'text-emerald-900';
+  const themeBodyBg = isSemi ? 'bg-amber-50/25' : 'bg-emerald-50/30';
+  const subSpan = isSemi
+    ? `(${geom.decades} dekade × ${geom.rows} baris @ ${spec.yAxis.stepPerBox}%)`
+    : `(${geom.cols} kotak ke kanan × ${geom.rows} kotak ${spec.yAxis.reverse ? 'ke bawah' : 'ke atas'})`;
+
   container.innerHTML = `
-    <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden">
-      <div class="px-4 py-3 bg-emerald-50/80 border-b border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+    <div class="bg-white rounded-2xl border ${themeBorder} shadow-sm overflow-hidden">
+      <div class="px-4 py-3 ${themeHeadBg} border-b flex flex-wrap items-center justify-between gap-2">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2 py-0.5 rounded-md bg-emerald-700 text-white text-[10px] font-extrabold tracking-wide uppercase">${spec.category}</span>
+            <span class="px-2 py-0.5 rounded-md ${themeBadge} text-white text-[10px] font-extrabold tracking-wide uppercase">${spec.category}</span>
             <h3 class="text-sm font-extrabold text-slate-900">${spec.title}</h3>
           </div>
-          <p class="text-[11px] text-emerald-900 mt-0.5 font-medium">${spec.photoNote} <span class="text-slate-600">(${geom.cols} kotak ke kanan × ${geom.rows} kotak ${spec.yAxis.reverse ? 'ke bawah' : 'ke atas'})</span></p>
+          <p class="text-[11px] ${themeSubText} mt-0.5 font-medium">${spec.photoNote} <span class="text-slate-600">${subSpan}</span></p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           ${presetXHtml}
@@ -3118,40 +3450,43 @@ function mountMMBlockChart(container, spec) {
 
       <!-- Live HUD Readout saat diarahkan mouse / tap titik -->
       <div data-mm-hud class="px-4 py-2 bg-slate-900 text-slate-100 text-xs flex flex-wrap items-center justify-between gap-2">
-        <span class="font-semibold text-emerald-300">Arahkan mouse ke grafik / titik (atau klik baris tabel di bawah) untuk melihat posisi persis per kotak</span>
-        <span class="text-[11px] text-slate-400">1 kotak kecil = 10×10 kotak terkecil • 1 kotak sedang = 4× kotak kecil • 1 kotak besar = 5↓×10→</span>
+        <span class="font-semibold ${isSemi ? 'text-amber-300' : 'text-emerald-300'}">${isSemi ? 'Arahkan mouse ke kurva semi-log / klik baris tabel untuk baca posisi dekade &amp; baris % lolos' : 'Arahkan mouse ke grafik / titik (atau klik baris tabel di bawah) untuk melihat posisi persis per kotak'}</span>
+        <span class="text-[11px] text-slate-400">${isSemi ? 'Form SNI 3423-2008: garis vertikal 2–9 logaritmik • sumbu Y 0–100% di kanan' : '1 kotak kecil = 10×10 kotak terkecil • 1 kotak sedang = 4× kotak kecil • 1 kotak besar = 5↓×10→'}</span>
       </div>
 
-      <div class="p-3 bg-emerald-50/30 overflow-x-auto relative">
+      <div class="p-3 ${themeBodyBg} overflow-x-auto relative">
         <div class="relative inline-block">
           <canvas data-mm-canvas style="width:${geom.cssW}px;height:${geom.cssH}px;cursor:crosshair;" class="rounded-lg shadow-xs bg-white block"></canvas>
-          <div data-mm-tip class="hidden pointer-events-none absolute z-20 px-2.5 py-2 rounded-lg bg-slate-900/95 text-white text-[11px] shadow-xl border border-emerald-400/50 whitespace-nowrap leading-snug"></div>
+          <div data-mm-tip class="hidden pointer-events-none absolute z-20 px-2.5 py-2 rounded-lg bg-slate-900/95 text-white text-[11px] shadow-xl border ${isSemi ? 'border-amber-400/50' : 'border-emerald-400/50'} whitespace-nowrap leading-snug"></div>
         </div>
       </div>
+
+      ${catatanHtml}
 
       ${targets.length ? `
         <details class="border-t border-slate-200 bg-white" ${targets.length <= 16 ? 'open' : ''}>
           <summary class="px-4 py-2.5 cursor-pointer text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center justify-between select-none">
-            <span>Tabel Koordinat MM Block (${targets.length} titik — klik baris untuk mengunci crosshair di grafik)</span>
+            <span>${isSemi ? `Tabel Koordinat Form Semi-Log SNI 3423-2008 (${targets.length} titik` : `Tabel Koordinat MM Block (${targets.length} titik`} — klik baris untuk mengunci crosshair di grafik)</span>
             <span class="text-[11px] font-semibold text-blue-700" data-mm-lock-status>Klik baris tabel untuk kunci titik</span>
           </summary>
           <div class="px-4 pb-3 overflow-x-auto max-h-64 overflow-y-auto">
             <table class="lab-table">
               <thead>
                 <tr>
-                  <th>#</th><th>Seri / Titik</th><th>Nilai X</th><th>Nilai Y</th>
-                  <th class="bg-emerald-50">Posisi X (Kotak + Kotak Terkecil)</th><th class="bg-emerald-50">Posisi Y (Kotak + Kotak Terkecil)</th>
+                  <th>#</th><th>Seri / Titik</th><th>${isSemi ? 'Diameter (mm)' : 'Nilai X'}</th><th>${isSemi ? 'Lolos (%)' : 'Nilai Y'}</th>
+                  <th class="${isSemi ? 'bg-amber-50' : 'bg-emerald-50'}">${isSemi ? 'Posisi X (Dekade &amp; Garis Log)' : 'Posisi X (Kotak + Kotak Terkecil)'}</th>
+                  <th class="${isSemi ? 'bg-amber-50' : 'bg-emerald-50'}">${isSemi ? 'Posisi Y (Baris % Lolos)' : 'Posisi Y (Kotak + Kotak Terkecil)'}</th>
                 </tr>
               </thead>
               <tbody>
                 ${targets.map((tg, i) => `
-                  <tr data-mm-row="${i}" class="cursor-pointer hover:bg-amber-50 transition ${tg.isHelper ? 'bg-purple-50/70 font-semibold' : ''}">
+                  <tr data-mm-row="${i}" class="cursor-pointer hover:bg-amber-50 transition ${tg.outOfRange ? 'bg-rose-50/70' : tg.isHelper ? 'bg-purple-50/70 font-semibold' : ''}">
                     <td class="text-center font-mono text-[11px]">${i + 1}</td>
                     <td><span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${tg.color}"></span>${tg.pointLabel || tg.label || tg.serName}</td>
                     <td class="text-right font-mono">${fmt(tg.x, spec.xAxis.scaleType === 'log' ? 4 : 3)}</td>
-                    <td class="text-right font-mono">${fmt(tg.y, 3)}</td>
-                    <td class="font-mono text-emerald-800 font-bold bg-emerald-50/40">${tg.posX.detail}</td>
-                    <td class="font-mono text-emerald-800 font-bold bg-emerald-50/40">${tg.posY.detail}</td>
+                    <td class="text-right font-mono">${fmt(tg.y, isSemi ? 2 : 3)}</td>
+                    <td class="font-mono ${tg.outOfRange ? 'text-rose-800' : isSemi ? 'text-amber-900' : 'text-emerald-800'} font-bold ${isSemi ? 'bg-amber-50/40' : 'bg-emerald-50/40'}">${tg.posX.detail}</td>
+                    <td class="font-mono ${isSemi ? 'text-amber-900 bg-amber-50/40' : 'text-emerald-800 bg-emerald-50/40'} font-bold">${tg.posY.detail}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -3195,6 +3530,72 @@ function mountMMBlockChart(container, spec) {
     }
 
     const { px, py, bx, by, x, y } = active;
+    if (isSemi) {
+      const semi = formatSemiLogPos(x, y, spec.xAxis, spec.yAxis);
+      const inPlot = bx >= 0 && bx <= geom.decades && by >= 0 && by <= geom.rows;
+      if (inPlot) {
+        // Highlight sel logaritmik [m..m+1] x baris [r..r+1]
+        const decIdx = Math.min(geom.decades - 1, Math.max(0, Math.floor(bx + 1e-9)));
+        const decFracVal = Math.pow(10, bx - decIdx);
+        const mLow = Math.min(9, Math.max(1, Math.floor(decFracVal + 1e-9)));
+        const cellLeft = geom.plotX + (decIdx + Math.log10(mLow)) * geom.decW;
+        const cellRight = geom.plotX + (decIdx + Math.log10(mLow + 1)) * geom.decW;
+        const rIdx = Math.min(geom.rows - 1, Math.max(0, Math.floor(by + 1e-9)));
+        const cellTop = geom.plotY + geom.plotH - (rIdx + 1) * geom.rowH;
+        ctx.fillStyle = snappedTarget ? 'rgba(217, 119, 6, 0.14)' : 'rgba(59, 130, 246, 0.10)';
+        ctx.fillRect(cellLeft, cellTop, cellRight - cellLeft, geom.rowH);
+
+        // Crosshair putus-putus ke Diameter (bawah) & Persen Lolos (kanan!)
+        ctx.save();
+        ctx.beginPath(); ctx.rect(geom.plotX - 2, geom.plotY - 2, geom.plotW + 4, geom.plotH + 4); ctx.clip();
+        ctx.strokeStyle = snappedTarget ? '#dc2626' : '#2563eb';
+        ctx.lineWidth = 1.15;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(px, geom.plotY + geom.plotH); ctx.lineTo(px, py);
+        ctx.moveTo(px, py); ctx.lineTo(geom.plotX + geom.plotW, py);
+        ctx.stroke();
+
+        const baseR = Number.isFinite(state.mmPointRadius) ? state.mmPointRadius : 1.5;
+        ctx.setLineDash([]);
+        ctx.strokeStyle = snappedTarget ? '#f59e0b' : '#2563eb';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(px, py, snappedTarget ? Math.max(3.5, baseR + 2.2) : Math.max(3, baseR + 1.5), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const titleStr = snappedTarget ? `${snappedTarget.serName} — ${snappedTarget.label}` : 'Posisi Kursor Bebas di Form Semi-Log';
+      if (hud) {
+        hud.innerHTML = `
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span class="font-bold ${snappedTarget ? 'text-amber-300' : 'text-sky-300'}">${lockedIdx !== null ? '📌 ' : ''}${titleStr}</span>
+            <span>Data: <b class="text-white font-mono">(D = ${fmt(x, 4)} mm ; Lolos = ${fmt(y, 2)}%)</b></span>
+          </div>
+          <div class="font-mono text-amber-300 font-bold">
+            X: ${semi.posX.detail} &nbsp;|&nbsp; Y: ${semi.posY.detail}
+          </div>
+        `;
+      }
+      if (tip) {
+        tip.innerHTML = `
+          <div class="font-bold ${snappedTarget ? 'text-amber-300' : 'text-sky-300'} mb-0.5">${titleStr}</div>
+          <div>Nilai: <b class="font-mono">D = ${fmt(x, 4)} mm</b> • <b class="font-mono">Lolos = ${fmt(y, 2)}%</b></div>
+          <div class="text-amber-300 font-mono font-bold mt-0.5">${semi.posX.short}</div>
+          <div class="text-amber-300 font-mono font-bold">${semi.posY.short}</div>
+        `;
+        tip.classList.remove('hidden');
+        const tipW = tip.offsetWidth || 220;
+        const tipH = tip.offsetHeight || 72;
+        const safePx = Math.max(geom.plotX, Math.min(geom.plotX + geom.plotW, px));
+        const tx = (safePx + 14 + tipW > geom.cssW) ? Math.max(4, safePx - tipW - 14) : (safePx + 14);
+        const ty = (py - tipH - 10 < 4) ? Math.min(geom.cssH - tipH - 4, py + 14) : (py - tipH - 10);
+        tip.style.left = `${tx}px`;
+        tip.style.top = `${ty}px`;
+      }
+      return;
+    }
     // Highlight 1x1 kotak kecil cell containing cursor/point
     const cellX = geom.plotX + Math.floor(bx + 1e-9) * geom.U;
     const cellY = spec.yAxis.reverse
@@ -3347,15 +3748,30 @@ function buildMMBlockPageHTML(R) {
   const catLabels = { all: `Semua Grafik (${allSpecs.length})` };
   const shown = state.mmCategory === 'all' ? allSpecs : allSpecs.filter(s => s.category === state.mmCategory);
 
+  const isSemiOnly = state.mmCategory === 'Ansar' || state.mmCategory === 'Hidrometer';
+  const legendBanner = isSemiOnly
+    ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs bg-amber-50/80 border border-amber-200 rounded-xl p-2.5">
+         <div class="flex items-center gap-2"><span class="w-4 h-4 rounded border border-amber-700 bg-[#fbf8dc] shrink-0"></span><span><b>Kertas Semi-Log SNI 3423-2008:</b> bukan kertas MM Block hijau</span></div>
+         <div class="flex items-center gap-2"><span class="w-4 h-4 rounded border border-slate-500 bg-white shrink-0"></span><span><b>Sumbu X Logaritmik:</b> 4 dekade (0.001 → 10.000 mm) sub-garis 2–9</span></div>
+         <div class="flex items-center gap-2"><span class="w-4 h-4 rounded border border-slate-500 bg-white shrink-0"></span><span><b>Sumbu Y Kanan:</b> Persen Lolos linear 0–100% (tiap baris = 10%)</span></div>
+         <div class="flex items-center gap-2"><span class="w-5 h-3.5 rounded border border-slate-800 bg-white shrink-0"></span><span><b>Klasifikasi &amp; Saringan:</b> Clay | Silt | Halus | Kasar-sedang | Gravel</span></div>
+       </div>`
+    : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5">
+         <div class="flex items-center gap-2"><span class="w-3 h-3 rounded border border-emerald-400 bg-white shrink-0"></span><span><b>Kotak Terkecil:</b> 1 petak paling kecil (1/10 kotak kecil)</span></div>
+         <div class="flex items-center gap-2"><span class="w-4 h-4 rounded border border-emerald-600 bg-white shrink-0"></span><span><b>Kotak Kecil:</b> berisi <b>10 × 10</b> kotak terkecil</span></div>
+         <div class="flex items-center gap-2"><span class="w-4 h-4 rounded border-2 border-emerald-700 bg-emerald-100 shrink-0"></span><span><b>Kotak Sedang:</b> berisi <b>4 × Kotak Kecil</b> (2 × 2)</span></div>
+         <div class="flex items-center gap-2"><span class="w-6 h-3.5 rounded border-2 border-emerald-950 bg-emerald-200 shrink-0"></span><span><b>Kotak Besar:</b> <b>5 Kotak Kecil ↓</b> × <b>10 Kotak Kecil →</b></span></div>
+       </div>`;
+
   return `
     <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm space-y-3">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Simulasi Grafik Milimeter Block 1:1</h2>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Simulasi Grafik Milimeter Block 1:1 &amp; Semi-Log SNI</h2>
             <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">NIM ${state.nimRaw || '0'} (Δ = +${fmt(R.delta, 2)})</span>
           </div>
-          <p class="text-xs text-slate-600 mt-0.5">Skala &amp; proporsi grid <b>1:1 kotak</b> sesuai kertas milimeter block hijau — arahkan mouse atau ketuk titik untuk melihat koordinat persis <b>kotak kecil + kotak terkecil</b>.</p>
+          <p class="text-xs text-slate-600 mt-0.5">Skala &amp; proporsi grid <b>1:1 kotak</b> sesuai kertas milimeter block hijau (<b>Ansar &amp; Hidrometer</b> otomatis memakai <b>Form Semi-Log SNI 3423-2008</b>) — arahkan mouse atau ketuk titik untuk melihat koordinat persis.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold text-slate-700">
@@ -3383,17 +3799,12 @@ function buildMMBlockPageHTML(R) {
         </div>
       </div>
 
-      <!-- Keterangan Hirarki Kotak MM Block -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5">
-        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded border border-emerald-400 bg-white shrink-0"></span><span><b>Kotak Terkecil:</b> 1 petak paling kecil (1/10 kotak kecil)</span></div>
-        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded border border-emerald-600 bg-white shrink-0"></span><span><b>Kotak Kecil:</b> berisi <b>10 × 10</b> kotak terkecil</span></div>
-        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded border-2 border-emerald-700 bg-emerald-100 shrink-0"></span><span><b>Kotak Sedang:</b> berisi <b>4 × Kotak Kecil</b> (2 × 2)</span></div>
-        <div class="flex items-center gap-2"><span class="w-6 h-3.5 rounded border-2 border-emerald-950 bg-emerald-200 shrink-0"></span><span><b>Kotak Besar:</b> <b>5 Kotak Kecil ↓</b> × <b>10 Kotak Kecil →</b></span></div>
-      </div>
+      <!-- Keterangan Hirarki Kertas Grafik -->
+      ${legendBanner}
 
       <!-- Filter Kategori Pengujian (Halaman Khusus MM Block) -->
       <div class="pt-1 space-y-1.5">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pilih Pengujian (Skala 1:1 Foto MM Block):</div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pilih Pengujian (Skala 1:1 MM Block &amp; Form Semi-Log SNI):</div>
         <div class="flex flex-wrap gap-1.5">
           ${cats.map(cat => `
             <button type="button" data-mm-cat="${cat}" class="mm-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${state.mmCategory === cat ? 'bg-emerald-700 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
