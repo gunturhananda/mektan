@@ -2514,14 +2514,16 @@ function buildMMBlockSpecs(R) {
     });
   }
 
-  // 2. Atterberg (otomatis pilih 0,2 / 0,5 / 1,0 % per kotak agar selalu proporsional 8..14 kotak tinggi)
+  // 2. Atterberg (sesuai foto MM Block: X 0 // 10..40 @ 2,5/ktk [14 ktk, N=25 di ktk 8], Y auto 0,2/0,5/1,0%)
   {
-    const xStep = s('mm_atterberg', 'xStep', 5);
+    const xStep = s('mm_atterberg', 'xStep', 2.5);
+    const useXBreak = Math.abs(xStep - 2.5) < 1e-9;
+    const xMin = useXBreak ? 5 : 0;
+    const cols = useXBreak ? 14 : Math.max(8, mmStepCeil(40, 0, xStep));
     const ws = R.atterberg.llRows.map(r => r.w);
     const wSpan = Math.max(...ws, R.atterberg.LL) - Math.min(...ws, R.atterberg.LL);
     const autoYStep = wSpan > 4.2 ? 1.0 : (wSpan > 2.0 ? 0.5 : 0.2);
     const yStep = s('mm_atterberg', 'yStep', autoYStep);
-    const cols = Math.max(8, mmStepCeil(40, 0, xStep));
     const firstTick = +(Math.floor((Math.min(...ws, R.atterberg.LL) - 0.02) / yStep) * yStep).toFixed(4);
     const yMin = +(firstTick - yStep).toFixed(4);
     const rows = Math.max(9, mmStepCeil(Math.max(...ws, R.atterberg.LL) + yStep * 0.6, yMin, yStep));
@@ -2532,14 +2534,14 @@ function buildMMBlockSpecs(R) {
     specs.push({
       id: 'mm_atterberg', tabId: 'atterberg', category: 'Atterberg',
       title: 'Atterberg — Kurva Aliran Batas Cair (Flow Curve)',
-      photoNote: `Sesuai foto MM Block: 1 kotak X = ${fmt(xStep, 0)} pukulan (N=25 di kotak ke-${fmt(25 / xStep, 1).replace(/,0$/, '')}) • Sumbu Y mulai 0 (// break), kotak ke-1 = ${fmt(firstTick, yStep >= 1 ? 0 : 1)}%, lalu +${fmt(yStep, yStep >= 1 ? 0 : 1)}%/kotak.`,
-      xAxis: { label: 'Jumlah Pukulan (N)', min: 0, max: +(cols * xStep).toFixed(4), stepPerBox: xStep, labelEvery: 1, decimals: 0, scaleType: 'linear', presets: [5, 4] },
+      photoNote: `Sesuai foto MM Block: 1 kotak X = ${fmt(xStep, useXBreak ? 1 : 0)} pukulan (${useXBreak ? 'mulai 0 // 10, 2 kotak = 5; N=25 di kotak ke-8' : 'N=25 di kotak ke-' + fmt(25 / xStep, 1).replace(/,0$/, '')}) • Sumbu Y mulai 0 (// break), kotak ke-1 = ${fmt(firstTick, yStep >= 1 ? 0 : 1)}%, lalu +${fmt(yStep, yStep >= 1 ? 0 : 1)}%/kotak.`,
+      xAxis: { label: 'Jumlah Pukulan (N)', min: xMin, max: +(xMin + cols * xStep).toFixed(4), stepPerBox: xStep, labelEvery: useXBreak ? 2 : 1, decimals: 0, scaleType: 'linear', brokenStart: useXBreak, zeroBase: useXBreak, presets: [2.5, 5] },
       yAxis: { label: 'Kadar Air w (%)', min: yMin, max: yMax, stepPerBox: yStep, labelEvery: 1, decimals: yStep >= 1 ? 0 : 1, reverse: false, brokenStart: true, zeroBase: true, presets: [0.2, 0.5, 1.0] },
       series: [
         { name: 'Garis Regresi', color: '#1e3a8a', lineWidth: 2, pointRadius: 0, showLine: true, showPoints: false, clickable: false, points: linePts },
-        { name: 'Garis Bantu N=25 → LL', color: '#dc2626', lineWidth: 1.8, dash: [6, 4], pointRadius: 0, showLine: true, showPoints: false, clickable: false, points: [{ x: 25, y: yMin }, { x: 25, y: R.atterberg.LL }, { x: 0, y: R.atterberg.LL }] },
+        { name: 'Garis Bantu N=25 → LL', color: '#dc2626', lineWidth: 1.8, dash: [6, 4], pointRadius: 0, showLine: true, showPoints: false, clickable: false, points: [{ x: 25, y: yMin }, { x: 25, y: R.atterberg.LL }, { x: xMin, y: R.atterberg.LL }] },
         { name: 'Titik Uji (w%)', color: '#1d4ed8', lineWidth: 0, pointRadius: 4.5, showLine: false, showPoints: true, clickable: true, points: R.atterberg.llRows.map((r, i) => ({ x: r.N, y: r.w, label: `Uji #${i + 1} (N=${r.N})` })) },
-        { name: 'Titik LL (N=25)', color: '#dc2626', lineWidth: 0, pointRadius: 6, pointShape: 'diamond', showLine: false, showPoints: true, clickable: true, points: [{ x: 25, y: R.atterberg.LL, label: `Titik LL₂₅ = ${fmt(R.atterberg.LL, 2)}%`, isHelper: true }, { x: 0, y: R.atterberg.LL, label: `Proyeksi LL di sumbu Y`, isHelper: true }] }
+        { name: 'Titik LL (N=25)', color: '#dc2626', lineWidth: 0, pointRadius: 6, pointShape: 'diamond', showLine: false, showPoints: true, clickable: true, points: [{ x: 25, y: R.atterberg.LL, label: `Titik LL₂₅ = ${fmt(R.atterberg.LL, 2)}%`, isHelper: true }, { x: xMin, y: R.atterberg.LL, label: `Proyeksi LL di sumbu Y`, isHelper: true }] }
       ]
     });
   }
@@ -2584,11 +2586,11 @@ function buildMMBlockSpecs(R) {
     });
   }
 
-  // 5. Pemadatan (sesuai foto: X 1 kotak = 2% [0..20], Y 1 kotak = 0,1 [1,0..2,2/2,4])
+  // 5. Pemadatan (sesuai foto: X 1 kotak = 1% w -> 2 kotak = 2% [0..20 = 20 ktk], Y 1 kotak = 0,1 [1,0..2,2/2,4])
   {
-    const xStep = s('mm_pemadatan', 'xStep', 2);
+    const xStep = s('mm_pemadatan', 'xStep', 1);
     const yStep = s('mm_pemadatan', 'yStep', 0.1);
-    const cols = Math.max(10, mmStepCeil(20, 0, xStep));
+    const cols = Math.max(xStep === 1 ? 20 : 10, mmStepCeil(20, 0, xStep));
     const maxZav = Math.max(...R.pemadatan.rows.map(r => r.zav));
     let rows = Math.max(12, mmStepCeil(maxZav + 0.03, 1.0, yStep));
     if (rows % 2 === 1 && yStep === 0.1) rows += 1;
@@ -2596,8 +2598,8 @@ function buildMMBlockSpecs(R) {
     specs.push({
       id: 'mm_pemadatan', tabId: 'pemadatan', category: 'Pemadatan',
       title: 'Pemadatan — Kepadatan Kering (γd) & ZAV vs Kadar Air',
-      photoNote: 'Sesuai foto MM Block: 1 kotak X = 2% w (1 kotak terkecil = 0,2%) • 1 kotak Y = 0,1 gr/cm³ (mulai 1,0; 2 kotak = 0,2).',
-      xAxis: { label: 'Kadar Air w (%)', min: 0, max: +(cols * xStep).toFixed(4), stepPerBox: xStep, labelEvery: 1, decimals: 0, scaleType: 'linear', presets: [2, 1] },
+      photoNote: `Sesuai foto MM Block: 1 kotak X = ${fmt(xStep, 0)}% w (${xStep === 1 ? '2 kotak = 2%, total 20 kotak' : '1 kotak terkecil = 0,2%'}) • 1 kotak Y = 0,1 gr/cm³ (mulai 1,0; 2 kotak = 0,2).`,
+      xAxis: { label: 'Kadar Air w (%)', min: 0, max: +(cols * xStep).toFixed(4), stepPerBox: xStep, labelEvery: xStep === 1 ? 2 : 1, decimals: 0, scaleType: 'linear', presets: [1, 2] },
       yAxis: { label: 'Kepadatan Kering γd (gr/cm³)', min: 1.0, max: yMax, stepPerBox: yStep, labelEvery: yStep <= 0.1 ? 2 : 1, decimals: 1, reverse: false, brokenStart: true, presets: [0.1, 0.2] },
       series: [
         { name: 'Garis Bantu (w_opt → γd_maks)', color: '#dc2626', lineWidth: 1.8, dash: [6, 4], pointRadius: 0, showLine: true, showPoints: false, clickable: false, points: [{ x: R.pemadatan.wOpt, y: 1.0 }, { x: R.pemadatan.wOpt, y: R.pemadatan.gdMax }, { x: 0, y: R.pemadatan.gdMax }] },
@@ -2608,17 +2610,17 @@ function buildMMBlockSpecs(R) {
     });
   }
 
-  // 6. CBR 3x10, 3x30, 3x65 (sesuai foto: X 1 kotak = 1 mm [0..14], Y 1 kotak = 0,15 / 0,1 atau 0,2 / 0,25)
+  // 6. CBR 3x10, 3x30, 3x65 (sesuai foto: X 1 kotak = 1 mm [0..14], Y 1 kotak = 0,1 kN [3x10/3x30] & 0,15 kN [3x65])
   {
     const cbrDefs = [
-      { id: 'mm_cbr_10', idx: 0, defY: 0.15, minRows: 14, col: '#1d4ed8', labelEvery: 2, note: '1 kotak X = 1 mm penurunan (1 kotak terkecil = 0,1 mm penurunan) • 1 kotak Y = 0,15 kN (2 kotak = 0,3 kN)' },
-      { id: 'mm_cbr_30', idx: 1, defY: 0.1, minRows: 14, col: '#059669', labelEvery: 2, note: '1 kotak X = 1 mm penurunan • 1 kotak Y = 0,1 kN (2 kotak = 0,2 kN, memanjang otomatis sesuai NIM)' },
-      { id: 'mm_cbr_65', idx: 2, defY: 0.25, minRows: 10, col: '#b91c1c', labelEvery: 2, note: '1 kotak X = 1 mm penurunan • 1 kotak Y = 0,25 kN (2 kotak = 0,5 kN)' }
+      { id: 'mm_cbr_10', idx: 0, defY: 0.1, minRows: 10, col: '#1d4ed8', labelEvery: 2, note: '1 kotak X = 1 mm penurunan (2 kotak = 2 mm) • 1 kotak Y = 0,1 kN (2 kotak = 0,2 kN)' },
+      { id: 'mm_cbr_30', idx: 1, defY: 0.1, minRows: 14, col: '#059669', labelEvery: 2, note: '1 kotak X = 1 mm penurunan • 1 kotak Y = 0,1 kN (2 kotak = 0,2 kN, persis foto 3×30)' },
+      { id: 'mm_cbr_65', idx: 2, defY: 0.15, minRows: 14, col: '#b91c1c', labelEvery: 2, note: '1 kotak X = 1 mm penurunan • 1 kotak Y = 0,15 kN (2 kotak = 0,3 kN, persis foto 3×65)' }
     ];
     cbrDefs.forEach(cd => {
       const st = R.cbr.sets[cd.idx];
       const bMax = Math.max(...st.beban);
-      const autoDefY = (cd.idx === 1 && bMax > 1.9) ? 0.2 : cd.defY;
+      const autoDefY = (cd.idx === 1 && bMax > 2.2) ? 0.2 : (cd.idx === 2 && bMax > 3.1) ? 0.25 : cd.defY;
       const xStep = s(cd.id, 'xStep', 1);
       const yStep = s(cd.id, 'yStep', autoDefY);
       const cols = Math.max(14, mmStepCeil(14, 0, xStep));
@@ -2638,23 +2640,23 @@ function buildMMBlockSpecs(R) {
     });
   }
 
-  // 7. Konsolidasi e-p + 3 Kurva Taylor (0,5 kg; 1 kg; 2 kg)
+  // 7. Konsolidasi e-p (0 // lalu 0,82 di kotak ke-2, total 10 ktk) + 3 Kurva Taylor (0,5 kg=6ktk; 1 kg=6ktk; 2 kg=8ktk)
   {
     const xStepEp = s('mm_kons_ep', 'xStep', 0.1);
     const yStepEp = s('mm_kons_ep', 'yStep', 0.01);
     const colsEp = Math.max(11, mmStepCeil(1.1, 0, xStepEp));
     const allE = R.konsolidasi.stages.slice(1).map(st => st.e);
     const firstEvenE = +(Math.floor((Math.min(...allE) - 0.001) / (yStepEp * 2)) * (yStepEp * 2)).toFixed(4);
-    const eMin = +(firstEvenE - yStepEp).toFixed(4);
-    let rowsEp = Math.max(9, mmStepCeil(Math.max(...allE) + 0.005, eMin, yStepEp));
-    if (rowsEp % 2 === 0) rowsEp += 1;
+    const eMin = +(firstEvenE - 2 * yStepEp).toFixed(4);
+    let rowsEp = Math.max(10, mmStepCeil(Math.max(...allE) + 0.005, eMin, yStepEp));
+    if (rowsEp % 2 === 1) rowsEp += 1;
     const eMax = +(eMin + rowsEp * yStepEp).toFixed(4);
     specs.push({
       id: 'mm_kons_ep', tabId: 'konsolidasi', category: 'Konsolidasi',
       title: 'Konsolidasi — Kurva Angka Pori (e) vs Tegangan (p)',
-      photoNote: `Sesuai foto MM Block: 1 kotak X = 0,1 kg/cm² (2 kotak = 0,2) • Sumbu Y mulai 0 (// break), kotak ke-1 = ${fmt(firstEvenE, 2)}, lalu +${fmt(yStepEp, 2)}/kotak (2 kotak = 0,02).`,
+      photoNote: `Sesuai foto MM Block: 1 kotak X = 0,1 kg/cm² (2 kotak = 0,2) • Sumbu Y mulai 0 (// break), kotak ke-2 = ${fmt(firstEvenE, 2)}, lalu +${fmt(yStepEp, 2)}/kotak (2 kotak = 0,02).`,
       xAxis: { label: 'Tegangan p (kg/cm²)', min: 0, max: +(colsEp * xStepEp).toFixed(4), stepPerBox: xStepEp, labelEvery: 2, decimals: 1, scaleType: 'linear', presets: [0.1, 0.2] },
-      yAxis: { label: 'Angka Pori (e)', min: eMin, max: eMax, stepPerBox: yStepEp, labelEvery: 2, labelParity: 1, decimals: 2, reverse: false, brokenStart: true, zeroBase: true, presets: [0.01, 0.02] },
+      yAxis: { label: 'Angka Pori (e)', min: eMin, max: eMax, stepPerBox: yStepEp, labelEvery: 2, labelParity: 0, decimals: 2, reverse: false, brokenStart: true, zeroBase: true, presets: [0.01, 0.02] },
       series: [
         { name: 'Pembebanan (Loading)', color: '#1d4ed8', lineWidth: 2.2, pointRadius: 4.8, showLine: true, showPoints: true, clickable: true, points: R.konsolidasi.stages.slice(1, 4).map((st, i) => ({ x: st.p, y: st.e, label: `Beban Tahap ${i + 1}` })) },
         { name: 'Pelepasan (Unloading)', color: '#dc2626', lineWidth: 2.1, pointRadius: 4.8, showLine: true, showPoints: true, clickable: true, points: R.konsolidasi.stages.slice(3).map((st, i) => ({ x: st.p, y: st.e, label: `Lepas #${i + 1}` })) }
@@ -2664,7 +2666,7 @@ function buildMMBlockSpecs(R) {
     R.konsolidasi.taylor.forEach((t, idx) => {
       const cid = `mm_kons_t${t.stage}`;
       const defXMax = idx < 2 ? 3 : 8;
-      const defXStep = idx < 2 ? 0.25 : 0.5;
+      const defXStep = idx < 2 ? 0.5 : 1;
       const defYStep = idx === 0 ? 5 : 2.5;
       const xStep = s(cid, 'xStep', defXStep);
       const yStep = s(cid, 'yStep', defYStep);
@@ -2698,7 +2700,7 @@ function buildMMBlockSpecs(R) {
         id: cid, tabId: 'konsolidasi', category: 'Konsolidasi',
         title: `Konsolidasi Taylor — Beban ${t.bebanKg} kg (√t: 0–${xMax})`,
         photoNote: `Sesuai foto MM Block (Y terbalik ${fmt(yMin, 1)} di atas → ${fmt(yMax, 1)} di bawah): 1 kotak X = ${fmt(xStep, 2)} √mnt • 1 kotak Y = ${fmt(yStep, 1)} div.`,
-        xAxis: { label: '√t (√menit)', min: 0, max: xMax, stepPerBox: xStep, labelEvery: 2, decimals: idx < 2 ? 1 : 0, scaleType: 'linear', presets: idx < 2 ? [0.25, 0.5] : [0.5, 1] },
+        xAxis: { label: '√t (√menit)', min: 0, max: xMax, stepPerBox: xStep, labelEvery: idx < 2 ? (xStep >= 0.5 ? 1 : 2) : (xStep >= 1 ? 1 : 2), decimals: idx < 2 ? 1 : 0, scaleType: 'linear', presets: idx < 2 ? [0.5, 0.25] : [1, 0.5] },
         yAxis: { label: 'Pembacaan Arloji R (div)', min: yMin, max: yMax, stepPerBox: yStep, labelEvery: 1, decimals: yStep % 1 === 0 ? 0 : 1, reverse: true, bottomXAxis: true, presets: idx === 0 ? [5, 2.5] : [2.5, 5] },
         series
       });
@@ -2900,7 +2902,7 @@ function drawPlotSeriesAndTargets(ctx, spec, geom) {
           const dirY = spec.yAxis.reverse ? 'ke bawah' : 'ke atas';
           const isSec = m.xAxisScale === 'secondary' && spec.xAxis2;
           const axUsed = isSec ? spec.xAxis2 : spec.xAxis;
-          const xRefLbl = axUsed.scaleType === 'log' ? fmt(axUsed.min, 4).replace(/0+$/, '') + ' mm' : fmt(axUsed.min, axUsed.decimals ?? 1);
+          const xRefLbl = axUsed.scaleType === 'log' ? fmt(axUsed.min, 4).replace(/0+$/, '') + ' mm' : axUsed.zeroBase ? 'garis 0 (//)' : fmt(axUsed.min, axUsed.decimals ?? 1);
           const yRefLbl = spec.yAxis.zeroBase ? 'garis 0 (//)' : fmt(spec.yAxis.min, spec.yAxis.decimals ?? 1);
           const posX = formatKotakMm(m.bx, 'ke kanan', xRefLbl);
           const posY = formatKotakMm(m.by, dirY, yRefLbl);
@@ -3215,7 +3217,7 @@ function drawMillimeterBaseToCanvas(offCanvas, spec, geom, dpr) {
     ctx.restore();
   }
 
-  // Broken axis "//" indicator when Y doesn't start at 0
+  // Broken axis "//" indicator when Y or X doesn't start at 0
   if (spec.yAxis.brokenStart) {
     ctx.save();
     ctx.fillStyle = '#f5fbf5';
@@ -3226,6 +3228,19 @@ function drawMillimeterBaseToCanvas(offCanvas, spec, geom, dpr) {
     ctx.beginPath();
     ctx.moveTo(plotX - 5, by0 + 4); ctx.lineTo(plotX + 5, by0);
     ctx.moveTo(plotX - 5, by0); ctx.lineTo(plotX + 5, by0 - 4);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (spec.xAxis.brokenStart) {
+    ctx.save();
+    const bx0 = plotX + Math.round(U * 0.55);
+    ctx.fillStyle = '#f5fbf5';
+    ctx.fillRect(bx0 - 4, xAxisY - 5, 8, 10);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(bx0 - 4, xAxisY + 5); ctx.lineTo(bx0, xAxisY - 5);
+    ctx.moveTo(bx0, xAxisY + 5); ctx.lineTo(bx0 + 4, xAxisY - 5);
     ctx.stroke();
     ctx.restore();
   }
@@ -3268,6 +3283,10 @@ function drawMillimeterBaseToCanvas(offCanvas, spec, geom, dpr) {
       ctx.strokeStyle = '#0f172a';
       ctx.lineWidth = 1.3;
       ctx.beginPath(); ctx.moveTo(tx, xAxisY - 3); ctx.lineTo(tx, xAxisY + 3); ctx.stroke();
+      if (c === 0 && spec.xAxis.zeroBase) {
+        drawPillText('0', tx, xAxisOnTop ? (xAxisY - 13) : (xAxisY + 14));
+        continue;
+      }
       if (c % every === 0 || c === cols) {
         const val = spec.xAxis.min + c * spec.xAxis.stepPerBox;
         drawPillText(formatTick(val, spec.xAxis.decimals ?? 2, false), tx, xAxisOnTop ? (xAxisY - 13) : (xAxisY + 14));
@@ -3608,7 +3627,7 @@ function mountMMBlockChart(container, spec) {
 
     const dirY = spec.yAxis.reverse ? 'ke bawah' : 'ke atas';
     const axXUsed = isSecTarget ? spec.xAxis2 : spec.xAxis;
-    const xRefLbl = axXUsed.scaleType === 'log' ? fmt(axXUsed.min, 4).replace(/0+$/, '') + ' mm' : fmt(axXUsed.min, axXUsed.decimals ?? 1);
+    const xRefLbl = axXUsed.scaleType === 'log' ? fmt(axXUsed.min, 4).replace(/0+$/, '') + ' mm' : axXUsed.zeroBase ? 'garis 0 (//)' : fmt(axXUsed.min, axXUsed.decimals ?? 1);
     const yRefLbl = spec.yAxis.zeroBase ? 'garis 0 (//)' : fmt(spec.yAxis.min, spec.yAxis.decimals ?? 1);
     const posX = formatKotakMm(bx, 'ke kanan', xRefLbl);
     const posY = formatKotakMm(by, dirY, yRefLbl);
