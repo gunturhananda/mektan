@@ -7,11 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <style>
     :root { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .font-mono-eq { font-family: 'JetBrains Mono', ui-monospace, monospace; }
@@ -285,6 +287,9 @@
             <button id="btnPageMMBlock" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-emerald-800 hover:bg-emerald-50">
               Page Grafik MM Block
             </button>
+            <button id="btnPageBelajar" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-indigo-800 hover:bg-indigo-50">
+              Page Belajar
+            </button>
           </div>
           <button id="btnNimZero" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition">
             NIM = 0 (Verifikasi)
@@ -388,6 +393,9 @@
 
 
 
+<script src="./belajar-data.js"></script>
+<script src="./belajar-quiz.js"></script>
+<script src="./belajar.js"></script>
 <script>
 // ============================================================================
 // 1. BASE DATA — 100% VERIFIED 1:1 FROM PDF KELOMPOK 7, PHOTO FORMS & EXCEL
@@ -4047,24 +4055,35 @@ function renderAll() {
   if (fTxt) fTxt.textContent = `NIM: ${state.nimRaw || '0'} (+${fmt(state.delta, 2)})`;
 
   const isMMPage = state.pageMode === 'mmblock';
+  const isBelajarPage = state.pageMode === 'belajar';
+  const isReportPage = !isMMPage && !isBelajarPage;
   const sidebarNav = document.getElementById('sidebarNav');
   if (sidebarNav) {
-    sidebarNav.classList.toggle('lg:block', !isMMPage);
+    sidebarNav.classList.toggle('lg:block', isReportPage);
     sidebarNav.classList.add('hidden');
   }
   const btnMob = document.getElementById('btnMobileMenu');
-  if (btnMob) btnMob.classList.toggle('hidden', isMMPage);
+  if (btnMob) btnMob.classList.toggle('hidden', !isReportPage);
 
   const btnLap = document.getElementById('btnPageLaporan');
   const btnMM = document.getElementById('btnPageMMBlock');
-  if (btnLap) btnLap.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition ' + (!isMMPage ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-700 hover:bg-slate-200');
+  const btnBel = document.getElementById('btnPageBelajar');
+  if (btnLap) btnLap.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition ' + (isReportPage ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-700 hover:bg-slate-200');
   if (btnMM) btnMM.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition ' + (isMMPage ? 'bg-emerald-700 text-white shadow-xs' : 'text-emerald-800 hover:bg-emerald-50');
+  if (btnBel) btnBel.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition ' + (isBelajarPage ? 'bg-indigo-700 text-white shadow-xs' : 'text-indigo-800 hover:bg-indigo-50');
 
   renderSidebar();
 
   const R0 = computeAll(0, { cbrAddLoadDelta: state.cbrAddLoadDelta });
   const R = computeAll(state.delta, { cbrAddLoadDelta: state.cbrAddLoadDelta });
   const main = document.getElementById('mainContent');
+
+  if (isBelajarPage) {
+    if (typeof window.renderBelajarPage === 'function') {
+      window.renderBelajarPage(main, R, R0);
+    }
+    return;
+  }
 
   if (isMMPage) {
     main.innerHTML = buildMMBlockPageHTML(R);
@@ -4742,11 +4761,11 @@ document.getElementById('btnZeroNimModal')?.addEventListener('click', () => {
 document.getElementById('floatingNimPill')?.addEventListener('click', openNimModal);
 
 function setPageMode(mode, opts = {}) {
-  const next = mode === 'mmblock' ? 'mmblock' : 'laporan';
+  const next = mode === 'mmblock' ? 'mmblock' : mode === 'belajar' ? 'belajar' : 'laporan';
   state.pageMode = next;
   if (!opts.skipHash && typeof window !== 'undefined' && window.history && window.history.replaceState) {
     try {
-      const targetHash = next === 'mmblock' ? '#mmblock' : '';
+      const targetHash = next === 'mmblock' ? '#mmblock' : next === 'belajar' ? '#belajar' : '';
       if (window.location.hash !== targetHash) {
         const cleanUrl = window.location.pathname + window.location.search + targetHash;
         window.history.replaceState(null, '', cleanUrl);
@@ -4759,12 +4778,24 @@ function setPageMode(mode, opts = {}) {
   }
 }
 
+window.openPerhitunganTab = function(tabId) {
+  if (tabId) state.activeTab = tabId;
+  setPageMode('laporan');
+};
+window.openGrafikCategory = function(cat, tabFallback) {
+  state.mmCategory = cat || 'all';
+  if (tabFallback) state.activeTab = tabFallback;
+  setPageMode('mmblock');
+};
+
 document.getElementById('btnPageLaporan')?.addEventListener('click', () => setPageMode('laporan'));
 document.getElementById('btnPageMMBlock')?.addEventListener('click', () => setPageMode('mmblock'));
+document.getElementById('btnPageBelajar')?.addEventListener('click', () => setPageMode('belajar'));
 if (typeof window !== 'undefined') {
   if (window.location.hash === '#mmblock') state.pageMode = 'mmblock';
+  else if (window.location.hash === '#belajar') state.pageMode = 'belajar';
   window.addEventListener('hashchange', () => {
-    const modeFromHash = window.location.hash === '#mmblock' ? 'mmblock' : 'laporan';
+    const modeFromHash = window.location.hash === '#mmblock' ? 'mmblock' : window.location.hash === '#belajar' ? 'belajar' : 'laporan';
     if (state.pageMode !== modeFromHash) setPageMode(modeFromHash, { skipHash: true });
   });
 }
