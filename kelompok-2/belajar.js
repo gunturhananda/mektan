@@ -21,7 +21,7 @@
 
   function defaultState() {
     return {
-      quizVersion: 3,
+      quizVersion: 4,
       activeModuleId: '0',
       activeBlock: 1,
       showAllBlocks: false,
@@ -440,13 +440,12 @@
     `;
   }
 
-  // Mini-Quiz Renderer (per tahap)
-  function buildStageQuizHtml(tahapId) {
+  // Mini-Quiz Unik Per Percobaan (setiap modul punya quiz spesifik sendiri)
+  function buildModuleQuizHtml(m) {
     const qz = global.BELAJAR_QUIZZES;
-    if (!qz || !qz.stageQuizzes || !qz.stageQuizzes[tahapId]) return '';
-    const questions = qz.stageQuizzes[tahapId];
-    const stageObj = getStages().find((s) => s.id === tahapId);
-    const stageTitle = stageObj ? `${stageObj.code}: ${stageObj.title}` : tahapId;
+    if (!qz || !qz.moduleQuizzes || !m || !qz.moduleQuizzes[m.id]) return '';
+    const questions = qz.moduleQuizzes[m.id];
+    const isTheoryOnly = !m.hasCalc && !m.isOverview && !m.isBoringBridge;
 
     let answeredCount = 0;
     let correctCount = 0;
@@ -497,10 +496,7 @@
         <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-[11px] font-bold text-slate-500">Soal ${idx + 1} dari ${questions.length}</span>
-            <div class="flex items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">${escHtml(q.kategori)}</span>
-              ${q.modulId !== '0' ? `<button type="button" data-jump-mod="${q.modulId}" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Lihat Modul ${q.modulId}</button>` : ''}
-            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">${escHtml(q.kategori)}</span>
           </div>
           <div class="text-sm font-semibold text-slate-900 leading-snug">${escHtml(q.pertanyaan)}</div>
           <div class="space-y-1.5">${opsiHtml}</div>
@@ -513,19 +509,25 @@
       <section id="stageMiniQuizBox" class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-700 text-white">Quiz Dikit &bull; Latihan Ujian</span>
-              <span class="text-xs font-bold text-indigo-900">${escHtml(stageTitle)}</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-700 text-white">
+                ${isTheoryOnly ? 'Quiz Ringan Teori &bull; Tujuan &amp; Kegunaan' : 'Quiz Percobaan Ini'}
+              </span>
+              <span class="text-xs font-bold text-indigo-900">Modul ${escHtml(m.kode)}: ${escHtml(m.title)}</span>
             </div>
-            <p class="text-xs text-slate-600 mt-1">Campuran konsep lab, titik rawan salah, korelasi antar-uji, &amp; peta asal grafik. Skor otomatis tersimpan.</p>
+            <p class="text-xs text-slate-600 mt-1">
+              ${isTheoryOnly
+                ? 'Uji ini tidak dihitung di lab, jadi cukup pahami tujuan, kegunaan di proyek, dan konsep intinya biar nempel.'
+                : 'Soal khusus untuk percobaan ini (dari konsep dasar hingga praktik/grafiknya). Skor otomatis tersimpan.'}
+            </p>
           </div>
           <div class="flex items-center gap-2">
             <div class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 text-xs font-bold text-slate-800">
               Skor: <span class="text-indigo-700">${correctCount}/${questions.length}</span>
               <span class="text-[11px] font-normal text-slate-500 ml-1">(${answeredCount} dijawab)</span>
             </div>
-            <button type="button" id="btnResetStageQuiz" data-reset-stage="${tahapId}" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
-              Ulangi Kuis
+            <button type="button" id="btnResetModuleQuiz" data-reset-mod="${escHtml(m.id)}" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+              Ulangi Quiz
             </button>
           </div>
         </div>
@@ -1042,13 +1044,13 @@
     `;
   }
 
-  // Render Mode Kuis Campuran Ujian (12 Soal Acak)
+  // Render Mode Kuis Campuran Ujian (15 Soal Acak Lintas Semua Percobaan)
   function buildExamMixHtml() {
     const qz = global.BELAJAR_QUIZZES;
     if (!qz) return '<div class="p-6 text-sm text-slate-600">Bank soal belum dimuat.</div>';
 
     if (!uiState.examQuiz.questionIds || uiState.examQuiz.questionIds.length === 0) {
-      uiState.examQuiz.questionIds = qz.pickExamQuestionIds(12);
+      uiState.examQuiz.questionIds = qz.pickExamQuestionIds(15);
       uiState.examQuiz.optionPerms = typeof qz.buildExamOptionPerms === 'function'
         ? qz.buildExamOptionPerms(uiState.examQuiz.questionIds)
         : {};
@@ -1130,8 +1132,8 @@
         <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
           <div>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-600 text-white">Simulasi Ujian Lintas Bab</span>
-            <h2 class="text-xl font-extrabold text-slate-900 mt-1.5">Kuis Campuran Ujian (12 Soal Acak Lintas Tahap 0&ndash;5)</h2>
-            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Mengalir bertahap dari dasar (Tahap 0) ke aplikasi (Tahap 5): 12 soal acak berimbang dari bank 30 soal.</p>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1.5">Kuis Campuran Ujian (15 Soal Acak Lintas Tahap 0&ndash;5)</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Mengalir bertahap dari dasar (Tahap 0) ke aplikasi (Tahap 5): 15 soal acak berimbang dari bank 59 soal.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="px-4 py-2 rounded-xl bg-slate-900 text-white text-center">
@@ -1282,7 +1284,7 @@
       mainBodyHtml = buildSourceMapHtml();
     } else {
       const modHtml = currentMod.isOverview ? buildOverviewHtml(currentMod, R) : buildModuleDetailHtml(currentMod, R);
-      const quizHtml = buildStageQuizHtml(currentMod.tahap);
+      const quizHtml = buildModuleQuizHtml(currentMod);
 
       mainBodyHtml = `
         <div class="space-y-5">
@@ -1311,7 +1313,7 @@
 
           ${isLastInStage ? `
             <div class="p-3 rounded-xl bg-indigo-900 text-white text-xs flex flex-wrap items-center justify-between gap-2">
-              <span><b>Akhir ${escHtml(currentMod.tahap.toUpperCase())}:</b> Uji pemahamanmu dengan 4 soal Mini-Quiz di bawah sebelum melangkah lebih jauh!</span>
+              <span><b>Akhir ${escHtml(currentMod.tahap.toUpperCase())}:</b> Jangan lupa kerjakan Quiz percobaan di bawah sebelum lanjut ke tahap berikutnya!</span>
               <a href="#stageMiniQuizBox" class="px-2.5 py-1 rounded-lg bg-white text-indigo-950 font-bold">Ke Soal &darr;</a>
             </div>` : ''}
 
@@ -1342,7 +1344,7 @@
                 Belajar Bertahap
               </button>
               <button type="button" data-belajar-mode="ujian" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${uiState.viewMode === 'ujian' ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-white hover:bg-white/20'}">
-                Kuis Campuran Ujian (12)
+                Kuis Campuran Ujian (15)
               </button>
               <button type="button" data-belajar-mode="sumber" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${uiState.viewMode === 'sumber' ? 'bg-emerald-400 text-slate-950' : 'bg-white/10 text-white hover:bg-white/20'}">
                 Peta Sumber
@@ -1506,10 +1508,10 @@
       });
     });
 
-    // Reset Stage Quiz
-    root.querySelector('#btnResetStageQuiz')?.addEventListener('click', (e) => {
-      const st = e.currentTarget.getAttribute('data-reset-stage');
-      const list = global.BELAJAR_QUIZZES?.stageQuizzes?.[st] || [];
+    // Reset Module Quiz
+    root.querySelector('#btnResetModuleQuiz')?.addEventListener('click', (e) => {
+      const modId = e.currentTarget.getAttribute('data-reset-mod');
+      const list = global.BELAJAR_QUIZZES?.moduleQuizzes?.[modId] || [];
       list.forEach((q) => { delete uiState.stageQuizAnswers[q.id]; });
       saveProgress();
       rerender();
@@ -1528,10 +1530,10 @@
       });
     });
 
-    // New Random Exam Mix
+    // New Random Exam Mix (15 soal)
     root.querySelector('#btnNewExamMix')?.addEventListener('click', () => {
       if (global.BELAJAR_QUIZZES) {
-        uiState.examQuiz.questionIds = global.BELAJAR_QUIZZES.pickExamQuestionIds(12);
+        uiState.examQuiz.questionIds = global.BELAJAR_QUIZZES.pickExamQuestionIds(15);
         uiState.examQuiz.optionPerms = typeof global.BELAJAR_QUIZZES.buildExamOptionPerms === 'function'
           ? global.BELAJAR_QUIZZES.buildExamOptionPerms(uiState.examQuiz.questionIds)
           : {};
