@@ -21,6 +21,7 @@
 
   function defaultState() {
     return {
+      quizVersion: 3,
       activeModuleId: '0',
       activeBlock: 1,
       showAllBlocks: false,
@@ -44,16 +45,18 @@
       const raw = localStorage.getItem(getStorageKey());
       if (!raw) return base;
       const parsed = JSON.parse(raw);
+      const sameQuizVer = parsed && parsed.quizVersion === base.quizVersion;
       return {
         ...base,
         ...parsed,
+        quizVersion: base.quizVersion,
         understoodIds: Array.isArray(parsed.understoodIds) ? parsed.understoodIds : [],
-        stageQuizAnswers: parsed.stageQuizAnswers && typeof parsed.stageQuizAnswers === 'object' ? parsed.stageQuizAnswers : {},
-        examQuiz: {
+        stageQuizAnswers: sameQuizVer && parsed.stageQuizAnswers && typeof parsed.stageQuizAnswers === 'object' ? parsed.stageQuizAnswers : {},
+        examQuiz: sameQuizVer ? {
           questionIds: Array.isArray(parsed?.examQuiz?.questionIds) ? parsed.examQuiz.questionIds : [],
           optionPerms: parsed?.examQuiz?.optionPerms && typeof parsed.examQuiz.optionPerms === 'object' ? parsed.examQuiz.optionPerms : {},
           answers: parsed?.examQuiz?.answers && typeof parsed.examQuiz.answers === 'object' ? parsed.examQuiz.answers : {}
-        }
+        } : base.examQuiz
       };
     } catch (e) {
       return base;
@@ -1128,7 +1131,7 @@
           <div>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-600 text-white">Simulasi Ujian Lintas Bab</span>
             <h2 class="text-xl font-extrabold text-slate-900 mt-1.5">Kuis Campuran Ujian (12 Soal Acak Lintas Tahap 0&ndash;5)</h2>
-            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Menguji penguasaan konsep lab, titik rawan salah, korelasi antar-uji, dan peta asal grafik secara acak dari bank 30 soal.</p>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Mengalir bertahap dari dasar (Tahap 0) ke aplikasi (Tahap 5): 12 soal acak berimbang dari bank 30 soal.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="px-4 py-2 rounded-xl bg-slate-900 text-white text-center">
