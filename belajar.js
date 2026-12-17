@@ -101,7 +101,7 @@
 
   // Fallback jika CDN KaTeX tidak tersedia (mis. saat dibuka offline lewat file://)
   function fallbackLatexToHtml(tex) {
-    let s = escHtml(tex.trim());
+    let s = escHtml(tex.trim()).replace(/\\displaystyle\s*/g, '');
     s = s.replace(/\\text\{([^}]*)\}/g, '<span class="not-italic font-sans">$1</span>');
     s = s.replace(/\\overline\{([^}]*)\}/g, '<span style="text-decoration:overline">$1</span>');
     s = s.replace(/\\sqrt\{([^}]*)\}/g, '&radic;($1)');
@@ -157,7 +157,8 @@
       .trim();
     if (global.katex && typeof global.katex.renderToString === 'function') {
       try {
-        return global.katex.renderToString(raw, {
+        const expr = !displayMode && /\\(frac|dfrac|sum)/.test(raw) ? `\\displaystyle ${raw}` : raw;
+        return global.katex.renderToString(expr, {
           displayMode: !!displayMode,
           throwOnError: false,
           strict: 'ignore'
@@ -166,6 +167,10 @@
     }
     const html = fallbackLatexToHtml(raw);
     return displayMode ? `<div class="py-1.5 text-center text-base overflow-x-auto">${html}</div>` : html;
+  }
+
+  function renderTextWithMath(s) {
+    return renderMathInHtml(escHtml(s));
   }
 
   // Transform only text segments outside HTML tags
@@ -480,7 +485,7 @@
         return `
           <button type="button" data-stage-qid="${q.id}" data-opt-idx="${oi}" class="w-full text-left px-3 py-2 rounded-xl border text-xs flex items-start gap-2.5 transition ${cls}">
             <span class="w-5 h-5 rounded-md border border-current/25 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">${abcd}</span>
-            <span class="leading-relaxed">${escHtml(opt)}</span>
+            <span class="leading-relaxed">${renderTextWithMath(opt)}</span>
             ${badge}
           </button>
         `;
@@ -489,7 +494,7 @@
       const feedbackHtml = hasPicked ? `
         <div class="mt-2.5 p-3 rounded-xl border text-xs leading-relaxed ${isRight ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'}">
           <div class="font-bold mb-1">${isRight ? 'Benar!' : 'Kurang tepat.'} Pembahasan:</div>
-          <p>${escHtml(q.pembahasan)}</p>
+          <p>${renderTextWithMath(q.pembahasan)}</p>
         </div>` : '';
 
       return `
@@ -498,7 +503,7 @@
             <span class="text-[11px] font-bold text-slate-500">Soal ${idx + 1} dari ${questions.length}</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">${escHtml(q.kategori)}</span>
           </div>
-          <div class="text-sm font-semibold text-slate-900 leading-snug">${escHtml(q.pertanyaan)}</div>
+          <div class="text-sm font-semibold text-slate-900 leading-snug">${renderTextWithMath(q.pertanyaan)}</div>
           <div class="space-y-1.5">${opsiHtml}</div>
           ${feedbackHtml}
         </div>
@@ -558,8 +563,8 @@
             <span class="text-[11px] font-semibold opacity-80 group-hover:underline">Buka ${n.target} &rarr;</span>
           </div>
           <div class="text-sm font-extrabold leading-snug">${escHtml(n.title)}</div>
-          <div class="text-[11px] font-semibold opacity-85 mt-0.5">${escHtml(n.sub)}</div>
-          <p class="text-xs opacity-90 mt-1.5 leading-relaxed">${escHtml(n.desc)}</p>
+          <div class="text-[11px] font-semibold opacity-85 mt-0.5">${renderTextWithMath(n.sub)}</div>
+          <p class="text-xs opacity-90 mt-1.5 leading-relaxed">${renderTextWithMath(n.desc)}</p>
         </button>
         ${idx < flowNodes.length - 1 ? '<div class="hidden xl:flex items-center text-slate-400 font-bold text-lg select-none">&rarr;</div>' : ''}
       </div>
@@ -622,7 +627,7 @@
           <div class="flex flex-wrap gap-1.5">
             ${c.toList.map((t) => `
               <button type="button" data-jump-mod="${t.id}" class="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-semibold transition">
-                &rarr; ${escHtml(t.name)}
+                &rarr; ${renderTextWithMath(t.name)}
               </button>
             `).join('')}
           </div>
@@ -784,8 +789,8 @@
               <tbody class="divide-y divide-slate-100">
                 ${(df.kolomForm || []).map((col) => `
                   <tr>
-                    <td class="px-3 py-2 font-mono font-bold text-slate-900 whitespace-nowrap">${escHtml(col.simbol)}</td>
-                    <td class="px-3 py-2 font-semibold text-slate-800">${escHtml(col.nama)}</td>
+                    <td class="px-3 py-2 font-mono font-bold text-slate-900 whitespace-nowrap">${renderTextWithMath(col.simbol)}</td>
+                    <td class="px-3 py-2 font-semibold text-slate-800">${renderTextWithMath(col.nama)}</td>
                     <td class="px-3 py-2 font-mono text-slate-600 whitespace-nowrap">${escHtml(col.satuan)}</td>
                     <td class="px-3 py-2 text-slate-700 leading-relaxed">${renderMathInHtml(col.fungsi)}</td>
                   </tr>`).join('')}
@@ -879,7 +884,7 @@
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1.5">
               <div class="font-bold text-slate-900">Tidak ada grafik terpisah untuk modul ${escHtml(m.kode)} pada /laprak, /module, maupun Page Grafik MM Block.</div>
               <p>${m.id === '3.2.2'
-                ? 'Nilai Batas Plastis (PL) diperoleh dari rata-rata kadar air gulungan tanah retak (±3 mm) tanpa kurva tersendiri; grafik Flow Curve hanya dipakai pada 3.2.1 Batas Cair untuk memperoleh LL sebelum menghitung PI = LL − PL.'
+                ? renderMathInHtml('Nilai Batas Plastis ($PL$) diperoleh dari rata-rata kadar air gulungan tanah retak ($\\pm 3\\text{ mm}$) tanpa kurva tersendiri; grafik Flow Curve hanya dipakai pada 3.2.1 Batas Cair untuk memperoleh $LL$ sebelum menghitung $PI = LL - PL$.')
                 : 'Output pengujian ini berupa nilai skalar langsung di Form & Kesimpulan (/module dan Page Perhitungan) tanpa kurva grafik.'}</p>
             </div>
             ${ctaGraphBtn ? `<div>${ctaGraphBtn}</div>` : ''}
@@ -890,7 +895,7 @@
       const graphCards = graphs.map((g, gi) => `
         <div class="rounded-xl border border-slate-200 bg-white overflow-hidden">
           <div class="px-4 py-2.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-extrabold">${graphs.length > 1 ? `Grafik #${gi + 1}: ` : ''}${escHtml(g.namaGrafik)}</span>
+            <span class="text-xs font-extrabold">${graphs.length > 1 ? `Grafik #${gi + 1}: ` : ''}${renderTextWithMath(g.namaGrafik)}</span>
           </div>
           <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
@@ -1022,7 +1027,7 @@
           </div>
           <div>
             <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${escHtml(m.title)}</h2>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${escHtml(m.subtitle)}</p>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${renderTextWithMath(m.subtitle)}</p>
           </div>
 
           ${missingNotice}
@@ -1092,7 +1097,7 @@
               ${q.modulId !== '0' ? `<button type="button" data-jump-mod="${q.modulId}" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200">Modul ${q.modulId}</button>` : ''}
             </div>
           </div>
-          <div class="text-sm font-semibold text-slate-900 leading-snug">${escHtml(q.pertanyaan)}</div>
+          <div class="text-sm font-semibold text-slate-900 leading-snug">${renderTextWithMath(q.pertanyaan)}</div>
           <div class="space-y-1.5">
             ${perm.map((origOi, displayIdx) => {
               const opt = q.opsi[origOi];
@@ -1112,7 +1117,7 @@
               return `
                 <button type="button" data-exam-qid="${q.id}" data-opt-idx="${origOi}" class="w-full text-left px-3 py-2 rounded-xl border text-xs flex items-start gap-2.5 transition ${cls}">
                   <span class="w-5 h-5 rounded-md border border-current/25 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">${['A', 'B', 'C', 'D'][displayIdx]}</span>
-                  <span class="leading-relaxed">${escHtml(opt)}</span>
+                  <span class="leading-relaxed">${renderTextWithMath(opt)}</span>
                   ${badge}
                 </button>
               `;
@@ -1121,7 +1126,7 @@
           ${hasPicked ? `
             <div class="mt-2 p-3 rounded-xl border text-xs leading-relaxed ${isRight ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'}">
               <div class="font-bold mb-1">${isRight ? 'Benar!' : 'Kurang tepat.'} Pembahasan:</div>
-              <p>${escHtml(q.pembahasan)}</p>
+              <p>${renderTextWithMath(q.pembahasan)}</p>
             </div>` : ''}
         </div>
       `;

@@ -42,7 +42,7 @@ window.BELAJAR_CORRELATIONS = [
       { id: '3.6', name: '3.6 CBR (w sebelum/sesudah)' },
       { id: '3.7', name: '3.7 Konsolidasi (w0 awal)' }
     ],
-    desc: 'Prinsip pengeringan oven 24 jam memisahkan berat air dan berat butiran kering untuk mengubah berat basah menjadi berat kering (Wd = Wb / (1 + w)) dan menghitung kepadatan kering γd.'
+    desc: 'Prinsip pengeringan oven 24 jam memisahkan berat air dan berat butiran kering untuk mengubah berat basah menjadi berat kering ($W_d = \\frac{W_b}{1 + w}$) dan menghitung kepadatan kering $\\gamma_d$.'
   },
   {
     param: 'Berat Spesifik (Gs)',
@@ -69,7 +69,7 @@ window.BELAJAR_CORRELATIONS = [
       { id: '3.3.2', name: '3.3.2 Hidrometer (N\')' },
       { id: '3.4', name: '3.4 Klasifikasi Tanah' }
     ],
-    desc: '% Lolos No. 200 mengalikan persentase halus Hidrometer (N\' = (N/100) × % lolos No. 200) agar kurva Ansar dan Hidrometer menyambung mulus, lalu menjadi saringan penentu utama kelas USCS/AASHTO.'
+    desc: '% Lolos No. 200 mengalikan persentase halus Hidrometer ($N\' = \\frac{N}{100} \\times \\%\\text{ lolos No. 200}$) agar kurva Ansar dan Hidrometer menyambung mulus, lalu menjadi saringan penentu utama kelas USCS/AASHTO.'
   },
   {
     param: 'Diameter Efektif (D10, D30, D60) & Cu, Cc',
@@ -77,7 +77,7 @@ window.BELAJAR_CORRELATIONS = [
     toList: [
       { id: '3.4', name: '3.4 Klasifikasi Tanah' }
     ],
-    desc: 'Karena lolos No. 200 > 10%, D10 baru terbaca setelah Ansar digabung dengan Hidrometer pada kertas semi-log, menghasilkan Cu = D60/D10 dan Cc = D30²/(D10·D60).'
+    desc: 'Karena lolos No. 200 > 10%, $D_{10}$ baru terbaca setelah Ansar digabung dengan Hidrometer pada kertas semi-log, menghasilkan $C_u = \\frac{D_{60}}{D_{10}}$ dan $C_c = \\frac{D_{30}^2}{D_{10} \\cdot D_{60}}$.'
   },
   {
     param: 'Kadar Air Optimum (w_opt) & γd maks Lab',
@@ -86,13 +86,13 @@ window.BELAJAR_CORRELATIONS = [
       { id: '3.6', name: '3.6 CBR (penambahan air)' },
       { id: '2.4', name: '2.4 Sand Cone (γd lab)' }
     ],
-    desc: 'Air campuran CBR mengacu hasil pemadatan (14,33% pada NIM=62 di sumber modul 3.6), sedangkan γd maks lab menjadi pembanding uji Sand Cone untuk mengecek syarat derajat kepadatan I = (γd lap / γd lab) × 100% ≥ 95%.'
+    desc: 'Air campuran CBR mengacu hasil pemadatan (14,33% pada NIM=62 di sumber modul 3.6), sedangkan $\\gamma_{d\\text{ maks}}$ lab menjadi pembanding uji Sand Cone untuk mengecek syarat derajat kepadatan $I = \\frac{\\gamma_{d\\text{ lap}}}{\\gamma_{d\\text{ lab}}} \\times 100\\% \\ge 95\\%$.'
   },
   {
     param: 'Kuat Geser Tak Terdrainase (cu)',
     fromId: '2.3', fromName: '2.3 Vane Shear (Lapangan)',
     toList: [
-      { id: '3.8', name: '3.8 UCS (cu = qu / 2 di Lab)' },
+      { id: '3.8', name: '3.8 UCS ($c_u = \\frac{q_u}{2}$ di Lab)' },
       { id: '3.10', name: '3.10 Triaksial UU' }
     ],
     desc: 'Vane Shear mengukur cu langsung di lapangan (in-situ) pada lempung lunak tanpa pengambilan tabung, sedangkan UCS dan Triaksial UU mengukur kuat geser tak terdrainase di laboratorium dari sampel UDS.'
@@ -283,17 +283,17 @@ window.BELAJAR_MODULES = [
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                 <div class="font-bold text-slate-900">Kedalaman 0,20 m (Baris #2)</div>
                 <div>PK = ${_f(r1.pk, 2)} kg/cm² • JP = ${_f(r1.jp, 2)} kg/cm²</div>
-                <div>HL = ${_f(r1.jp, 2)} − ${_f(r1.pk, 2)} = <b>${_f(r1.hl, 2)} kg/cm²</b></div>
-                <div>HL terkoreksi = ${_f(r1.hl, 2)} × (20/10) = <b>${_f(r1.hlKor, 2)} kg/cm</b></div>
-                <div>JHL = ${_f(R.sondir.rows[0].hlKor, 2)} + ${_f(r1.hlKor, 2)} = <b>${_f(r1.jhl, 2)} kg/cm</b></div>
-                <div>HS = ${_f(r1.hl, 2)} / 10 = <b>${_f(r1.hs, 3)} kg/cm</b></div>
+                <div>$HL = ${_f(r1.jp, 2)} - ${_f(r1.pk, 2)} =$ <b>${_f(r1.hl, 2)} kg/cm²</b></div>
+                <div>$HL_{\\text{kor}} = ${_f(r1.hl, 2)} \\times \\frac{20}{10} =$ <b>${_f(r1.hlKor, 2)} kg/cm</b></div>
+                <div>$JHL = ${_f(R.sondir.rows[0].hlKor, 2)} + ${_f(r1.hlKor, 2)} =$ <b>${_f(r1.jhl, 2)} kg/cm</b></div>
+                <div>$HS = \\frac{${_f(r1.hl, 2)}}{10} =$ <b>${_f(r1.hs, 3)} kg/cm</b></div>
               </div>
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                 <div class="font-bold text-slate-900">Rekap 55 Titik (0,00 – 10,80 m)</div>
-                <div>q<sub>f</sub> rata-rata = ${_f(R.sondir.sumJHL, 2)} / ${n} = <b>${_f(R.sondir.qfAvg, 2)} kg/cm</b></div>
-                <div>q<sub>c</sub> rata-rata = ${_f(R.sondir.sumPK, 2)} / ${n} = <b>${_f(R.sondir.qcAvg, 2)} kg/cm²</b></div>
+                <div>$q_f$ rata-rata $= \\frac{${_f(R.sondir.sumJHL, 2)}}{${n}} =$ <b>${_f(R.sondir.qfAvg, 2)} kg/cm</b></div>
+                <div>$q_c$ rata-rata $= \\frac{${_f(R.sondir.sumPK, 2)}}{${n}} =$ <b>${_f(R.sondir.qcAvg, 2)} kg/cm²</b></div>
                 <div>JHL total (10,80 m) = <b>${_f(R.sondir.jhlMax, 2)} kg/cm</b></div>
-                <div>FR (sesuai contoh 0,40 m laporan) = (${_f(r2.hs, 2)} / ${n}) × 100% = <b>${_f(frReport, 3)}%</b></div>
+                <div>$FR$ (contoh $0{,}40\\text{ m}$ laporan) $= \\frac{${_f(r2.hs, 2)}}{${n}} \\times 100\\% =$ <b>${_f(frReport, 3)}%</b></div>
               </div>
             </div>`,
           maknaHasil: [
@@ -478,7 +478,7 @@ window.BELAJAR_MODULES = [
           { ujiId: '2.5', label: '2.5 Boring & Sampling', nilai: 'Memanfaatkan lubang bor / trial-pit untuk kedalaman uji vane' }
         ],
         keluarKe: [
-          { ujiId: '3.8', label: '3.8 UCS (cu = qu/2)', nilai: 'Pembanding kuat geser tak terdrainase lapangan vs laboratorium' },
+          { ujiId: '3.8', label: '3.8 UCS', nilai: 'Pembanding kuat geser tak terdrainase ($c_u = \\frac{q_u}{2}$) lapangan vs laboratorium' },
           { ujiId: '3.10', label: '3.10 Triaksial (UU)', nilai: 'Validasi parameter undrained tanah lempung' }
         ]
       }
@@ -512,8 +512,8 @@ window.BELAJAR_MODULES = [
         <p class="mt-2">Masalahnya, dinding lubang yang digali dengan pahat di tanah tidak mungkin berbentuk silinder sempurna sehingga tidak bisa diukur akurat hanya dengan penggaris! Di sinilah trik cerdas <b>pasir Ottawa</b>:</p>
         <ul class="list-disc pl-5 mt-2 space-y-1.5">
           <li>Pasir Ottawa kering, bersih, dan bergradasi seragam (lolos saringan No. 20 tertahan No. 40 pada alat laprak, atau No. 10–200 menurut kutipan literatur) mengalir bebas seperti fluida sehingga mengisi penuh setiap lekuk lubang galian.</li>
-          <li>Karena <b>berat isi pasir uji ($\\gamma_{\\text{sand}}$)</b> sudah dikalibrasi terlebih dahulu di laboratorium menggunakan tabung kalibrasi bervolume tetap, maka cukup dengan menimbang berapa gram pasir yang masuk ke dalam lubang (setelah dikurangi pasir yang tertinggal di kerucut alat), kita langsung tahu <b>volume lubang galian $G = F / \\gamma_{\\text{sand}}$</b>!</li>
-          <li>Sementara itu, tanah galian ditimbang basahnya lalu diambil sebagian untuk uji kadar air oven 24 jam agar didapat berat kering tanah galian $D = B / (1 + w)$.</li>
+          <li>Karena <b>berat isi pasir uji ($\\gamma_{\\text{sand}}$)</b> sudah dikalibrasi terlebih dahulu di laboratorium menggunakan tabung kalibrasi bervolume tetap, maka cukup dengan menimbang berapa gram pasir yang masuk ke dalam lubang (setelah dikurangi pasir yang tertinggal di kerucut alat), kita langsung tahu <b>volume lubang galian $G = \\frac{F}{\\gamma_{\\text{sand}}}$</b>!</li>
+          <li>Sementara itu, tanah galian ditimbang basahnya lalu diambil sebagian untuk uji kadar air oven 24 jam agar didapat berat kering tanah galian $D = \\frac{B}{1 + w}$.</li>
         </ul>`,
       b3_alat_prosedur: {
         alat: [
@@ -537,14 +537,14 @@ window.BELAJAR_MODULES = [
         rawanSalah: [
           '<b>Ada tanah galian yang tercecer</b> saat menyendok dari lubang → berat tanah $B$ mengecil sementara volume pasir $G$ tetap, akibatnya $\\gamma_{d\\text{ lap}}$ terbaca lebih kecil dari kenyataan.',
           '<b>Tanah di sekitar lokasi terinjak/bergetar</b> saat pasir mengalir → pasir Ottawa memadat di dalam lubang sehingga lebih banyak pasir masuk dan volume lubang seolah membesar.',
-          '<b>Lupa mengonversi kadar air $C$ ke desimal</b> saat menghitung $D = B / (1 + C)$! Jika $C = 17{,}33\\%$, masukkan $0{,}1733$ (bukan $17{,}33$)!',
+          '<b>Lupa mengonversi kadar air $C$ ke desimal</b> saat menghitung $D = \\frac{B}{1 + C}$! Jika $C = 17{,}33\\%$, masukkan $0{,}1733$ (bukan $17{,}33$)!',
           '<b>Lupa mengurangi pasir pengisi kerucut ($A = W_6 - W_7$)</b> dari total pasir yang keluar ($E = W_8 - W_9$).'
         ]
       },
       b4_form: {
         sampelAsal: 'Uji lapangan in-situ (tanah galian terganggu dari lubang uji dipakai untuk menimbang massa galian & kadar air lapangan). Catatan: di Page Perhitungan, input Sand Cone <b>tetap</b> (tidak ditambah +Δ NIM).',
         kolomForm: [
-          { simbol: 'W1, W2, W3', nama: 'Tabung kalibrasi kosong, + pasir, + air', satuan: 'g', fungsi: 'Menghitung berat isi pasir Ottawa γ_sand = (W2−W1)/(W3−W1).' },
+          { simbol: 'W1, W2, W3', nama: 'Tabung kalibrasi kosong, + pasir, + air', satuan: 'g', fungsi: 'Menghitung berat isi pasir Ottawa $\\gamma_{\\text{sand}} = \\frac{W_2 - W_1}{W_3 - W_1}$.' },
           { simbol: 'W6, W7', nama: 'Botol+corong+pasir sebelum & sesudah di atas kaca', satuan: 'g', fungsi: 'Mencari berat pasir pengisi ruang kerucut saja (A = W6 − W7).' },
           { simbol: 'W8, W9', nama: 'Botol+corong+pasir sebelum & sesudah di atas lubang', satuan: 'g', fungsi: 'Total pasir yang keluar mengisi lubang + kerucut (E = W8 − W9).' },
           { simbol: 'W10, W11', nama: 'Berat wadah kosong & wadah + tanah galian', satuan: 'g', fungsi: 'Berat tanah basah total dari lubang (B = W11 − W10).' },
@@ -568,14 +568,14 @@ window.BELAJAR_MODULES = [
           contohSubstitusiHtml: `
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
               <div class="font-bold text-slate-900 mb-1">Ringkasan Hasil 1:1 di Page Perhitungan (Tetap untuk semua NIM):</div>
-              <div>• $\\gamma_{\\text{sand}} = (4012 - 1240)/(3222 - 1240) = 2772 / 1982 =$ <b>${_f(s.ysand, 3)} g/cm³</b></div>
+              <div>• $\\gamma_{\\text{sand}} = \\frac{4012 - 1240}{3222 - 1240} = \\frac{2772}{1982} =$ <b>${_f(s.ysand, 3)} g/cm³</b></div>
               <div>• $A = 6000 - 4382 =$ <b>${_f(s.A, 0)} g</b> • $B = 2779 - 11 =$ <b>${_f(s.B, 0)} g</b></div>
-              <div>• $C = (114{,}6 - 99{,}3)/(99{,}3 - 11) \\times 100\\% =$ <b>${_f(s.C, 2)}%</b> ($0{,}1733$)</div>
-              <div>• $D = 2768 / (1 + 0{,}1733) =$ <b>${_f(s.D, 3)} g</b></div>
+              <div>• $C = \\frac{114{,}6 - 99{,}3}{99{,}3 - 11} \\times 100\\% =$ <b>${_f(s.C, 2)}%</b> ($0{,}1733$)</div>
+              <div>• $D = \\frac{2768}{1 + 0{,}1733} =$ <b>${_f(s.D, 3)} g</b></div>
               <div>• $E = 6000 - 2255 = ${_f(s.E, 0)}\\text{ g} \\Rightarrow F = 3745 - 1618 =$ <b>${_f(s.F, 0)} g</b></div>
-              <div>• $G = 2127 / ${_f(s.ysand, 3)} =$ <b>${_f(s.G, 3)} cm³</b></div>
-              <div>• $H = \\gamma_{d\\text{ lap}} = ${_f(s.D, 3)} / ${_f(s.G, 3)} =$ <b>${_f(s.H, 3)} g/cm³</b></div>
-              <div>• $I = (${_f(s.H, 3)} / ${_f(s.gdLab, 3)}) \\times 100\\% =$ <b class="text-emerald-700">${_f(s.I, 2)}%</b></div>
+              <div>• $G = \\frac{2127}{${_f(s.ysand, 3)}} =$ <b>${_f(s.G, 3)} cm³</b></div>
+              <div>• $H = \\gamma_{d\\text{ lap}} = \\frac{${_f(s.D, 3)}}{${_f(s.G, 3)}} =$ <b>${_f(s.H, 3)} g/cm³</b></div>
+              <div>• $I = \\frac{${_f(s.H, 3)}}{${_f(s.gdLab, 3)}} \\times 100\\% =$ <b class="text-emerald-700">${_f(s.I, 2)}%</b></div>
             </div>`,
           maknaHasil: [
             `Derajat kepadatan lapangan diperoleh sebesar <b>${_f(s.I, 2)}%</b> dengan berat isi kering lapangan <b>${_f(s.H, 3)} g/cm³</b>.`,
@@ -763,7 +763,7 @@ window.BELAJAR_MODULES = [
                 <div>$W_1 = ${_f(tt1.w1, 2)}\\text{ g}$, $W_2 = ${_f(tt1.w2, 2)}\\text{ g}$, $W_3 = ${_f(tt1.w3, 1)}\\text{ g}$</div>
                 <div>Berat air = ${_f(tt1.w1, 2)} − ${_f(tt1.w2, 2)} = <b>${_f(tt1.wAir, 2)} g</b></div>
                 <div>Berat kering = ${_f(tt1.w2, 2)} − ${_f(tt1.w3, 1)} = <b>${_f(tt1.wKering, 2)} g</b></div>
-                <div>$w_1 = (${_f(tt1.wAir, 2)} / ${_f(tt1.wKering, 2)}) × 100% = <b>${_f(tt1.w, 2)}%</b></div>
+                <div>$w_1 = \\frac{${_f(tt1.wAir, 2)}}{${_f(tt1.wKering, 2)}} \\times 100\\% =$ <b>${_f(tt1.w, 2)}%</b></div>
                 <div class="pt-1 border-t border-slate-200">Rata-rata 3 cawan UDS (TT): <b class="text-blue-700">${_f(R.kadarAir.tt.avg, 2)}%</b></div>
               </div>
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
@@ -771,7 +771,7 @@ window.BELAJAR_MODULES = [
                 <div>$W_1 = ${_f(tg1.w1, 2)}\\text{ g}$, $W_2 = ${_f(tg1.w2, 2)}\\text{ g}$, $W_3 = ${_f(tg1.w3, 1)}\\text{ g}$</div>
                 <div>Berat air = ${_f(tg1.w1, 2)} − ${_f(tg1.w2, 2)} = <b>${_f(tg1.wAir, 2)} g</b></div>
                 <div>Berat kering = ${_f(tg1.w2, 2)} − ${_f(tg1.w3, 1)} = <b>${_f(tg1.wKering, 2)} g</b></div>
-                <div>$w_1 = (${_f(tg1.wAir, 2)} / ${_f(tg1.wKering, 2)}) × 100% = <b>${_f(tg1.w, 2)}%</b></div>
+                <div>$w_1 = \\frac{${_f(tg1.wAir, 2)}}{${_f(tg1.wKering, 2)}} \\times 100\\% =$ <b>${_f(tg1.w, 2)}%</b></div>
                 <div class="pt-1 border-t border-slate-200">Rata-rata 3 cawan DS (TG): <b class="text-blue-700">${_f(R.kadarAir.tg.avg, 2)}%</b></div>
               </div>
             </div>`,
@@ -875,7 +875,7 @@ window.BELAJAR_MODULES = [
                 <div>$W_1=${_f(a.w1, 1)}, $W_2=${_f(a.w2, 2)}, $W_3=${_f(a.w3, 2)}, $W_4=${_f(a.w4, 1)} g</div>
                 <div>Berat tanah = ${_f(a.w2, 2)} − ${_f(a.w1, 1)} = <b>${_f(a.wTanah, 2)} g</b></div>
                 <div>Berat air = (${_f(a.w4, 1)}−${_f(a.w1, 1)}) − (${_f(a.w3, 2)}−${_f(a.w2, 2)}) = <b>${_f(a.wAir, 2)} g</b></div>
-                <div>$G_{s,A(27^\\circ)} = ${_f(a.wTanah, 2)} / ${_f(a.wAir, 2)} = ${_f(a.gsT, 3)}$ → $G_{s,A(27,5^\\circ)} =$ <b>${_f(a.gs275, 3)}</b></div>
+                <div>$G_{s,A(27^\\circ)} = \\frac{${_f(a.wTanah, 2)}}{${_f(a.wAir, 2)}} = ${_f(a.gsT, 3)}$ → $G_{s,A(27,5^\\circ)} =$ <b>${_f(a.gs275, 3)}</b></div>
               </div>
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                 <div class="font-bold text-slate-900">Piknometer ${b.kode || 'B'} — ${b.label || 'Sampel 2'}</div>
@@ -1071,9 +1071,9 @@ window.BELAJAR_MODULES = [
           contohSubstitusiHtml: `
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
               <div class="font-bold text-slate-900">Perhitungan PL &amp; PI di Page Perhitungan (Δ = +${_f(R.delta, 2)}):</div>
-              <div>• Cawan 1: $w_1 = (${_f(pl[0].wAir, 2)} / ${_f(pl[0].wKering, 2)}) \\times 100\\% =$ <b>${_f(pl[0].w, 3)}%</b></div>
-              <div>• Cawan 2: $w_2 = (${_f(pl[1].wAir, 2)} / ${_f(pl[1].wKering, 2)}) \\times 100\\% =$ <b>${_f(pl[1].w, 3)}%</b></div>
-              <div>• $PL = (${_f(pl[0].w, 3)} + ${_f(pl[1].w, 3)}) / 2 =$ <b class="text-blue-700">${_f(R.atterberg.PL, 3)}%</b></div>
+              <div>• Cawan 1: $w_1 = \\frac{${_f(pl[0].wAir, 2)}}{${_f(pl[0].wKering, 2)}} \\times 100\\% =$ <b>${_f(pl[0].w, 3)}%</b></div>
+              <div>• Cawan 2: $w_2 = \\frac{${_f(pl[1].wAir, 2)}}{${_f(pl[1].wKering, 2)}} \\times 100\\% =$ <b>${_f(pl[1].w, 3)}%</b></div>
+              <div>• $PL = \\frac{${_f(pl[0].w, 3)} + ${_f(pl[1].w, 3)}}{2} =$ <b class="text-blue-700">${_f(R.atterberg.PL, 3)}%</b></div>
               <div>• $PI = LL - PL = ${_f(R.atterberg.LL, 2)}\\% - ${_f(R.atterberg.PL, 3)}\\% =$ <b class="text-emerald-700">${_f(R.atterberg.PI, 2)}%</b></div>
             </div>`,
           maknaHasil: [
@@ -1367,8 +1367,8 @@ window.BELAJAR_MODULES = [
               <div>• $L = 16{,}3 - 0{,}16(${_f(r0.rh, 2)}) =$ <b>${_f(r0.L, 3)} cm</b> • $K =$ <b>${_f(h.K, 6)}</b> • $(L/t)^{1/2} =$ <b>${_f(r0.sqrtLt, 3)}</b></div>
               <div>• $D = ${_f(h.K, 6)} \\times ${_f(r0.sqrtLt, 3)} =$ <b>${_f(r0.Dmm, 4)} mm</b></div>
               <div>• $R_h + k = ${_f(r0.rh, 2)} + (${_f(h.kSuhu, 2)}) = ${_f(r0.rhK, 2)}$ • $c =$ <b>${_f(h.c, 4)}</b></div>
-              <div>• $N = (${_f(r0.rhK, 2)} \\times ${_f(h.c, 4)} / ${_f(h.ws, 0)}) \\times 100\\% =$ <b>${_f(r0.N, 3)}%</b></div>
-              <div>• $N' = (${_f(r0.N, 3)} / 100) \\times ${_f(h.lolos200, 2)}\\% =$ <b class="text-blue-700">${_f(r0.Np, 3)}%</b></div>
+              <div>• $N = \\frac{${_f(r0.rhK, 2)} \\times ${_f(h.c, 4)}}{${_f(h.ws, 0)}} \\times 100\\% =$ <b>${_f(r0.N, 3)}%</b></div>
+              <div>• $N' = \\frac{${_f(r0.N, 3)}}{100} \\times ${_f(h.lolos200, 2)}\\% =$ <b class="text-blue-700">${_f(r0.Np, 3)}%</b></div>
               <div class="pt-1 border-t border-slate-200 text-[11px] text-slate-600">Titik akhir (t = 2880 mnt): $D = ${_f(rLast.Dmm, 4)}\\text{ mm}$, $N' = ${_f(rLast.Np, 3)}\\%$. Nilai kurva gabungan: $D_{10} = ${_f(h.d10, 4)}\\text{ mm}$, $D_{30} = ${_f(h.d30, 4)}\\text{ mm}$, $D_{60} = ${_f(h.d60, 4)}\\text{ mm}$, $C_u = ${_f(h.cu, 2)}$, $C_c = ${_f(h.cc, 2)}$.</div>
             </div>`,
           maknaHasil: [
@@ -1591,7 +1591,7 @@ window.BELAJAR_MODULES.push(
           { simbol: 'Air (cc)', nama: 'Variasi penambahan air', satuan: 'cc', fungsi: '5 titik uji: 100, 150, 200, 250, dan 300 cc.' },
           { simbol: 'W1, W2, W3', nama: 'Cawan+basah, Cawan+kering, Cawan', satuan: 'gram', fungsi: 'Mencari kadar air aktual w (%) di tiap titik. (W1 & W2 +Δ NIM)' },
           { simbol: 'Tanah+Cetakan', nama: 'Massa tanah basah + mould', satuan: 'gram', fungsi: 'Dikurangi massa cetakan (1714,1 g) untuk mendapat massa tanah basah.' },
-          { simbol: 'γ & γd', nama: 'Kepadatan basah & kepadatan kering', satuan: 'gr/cm³', fungsi: 'γ = W_basah / V (V = 943,7 cm³); γd = γ×100 / (100+w).' },
+          { simbol: 'γ & γd', nama: 'Kepadatan basah & kepadatan kering', satuan: 'gr/cm³', fungsi: '$\\gamma = \\frac{W_{\\text{basah}}}{V}$ ($V = 943{,}7\\text{ cm}^3$); $\\gamma_d = \\frac{\\gamma \\times 100}{100 + w}$.' },
           { simbol: 'ZAV', nama: 'Zero Air Void (kejenuhan 100%)', satuan: 'gr/cm³', fungsi: 'Batas teoritis maksimum memakai Gs dari uji 3.1.2.' }
         ],
         note: 'Pada <i>Page Perhitungan</i>, $G_s$ diambil otomatis dari rata-rata <b>3.1.2 Berat Spesifik</b>.'
@@ -1609,9 +1609,9 @@ window.BELAJAR_MODULES.push(
           contohSubstitusiHtml: `
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
               <div class="font-bold text-slate-900">Contoh Titik 1 (100 cc) &amp; Rekap 5 Titik (Δ = +${_f(R.delta, 2)}):</div>
-              <div>• Titik 1: $W_{\\text{tanah basah}} = ${_f(r0.tanahCetakan, 1)} - 1714{,}1 = ${_f(r0.tanahBasah, 1)}\\text{ g}$ → $\\gamma = ${_f(r0.tanahBasah, 1)} / 943{,}7 =$ <b>${_f(r0.gamma, 3)} gr/cm³</b></div>
-              <div>• Kadar air $w_1 =$ <b>${_f(r0.w, 2)}%</b> → $\\gamma_{d1} = (${_f(r0.gamma, 3)} \\times 100) / (100 + ${_f(r0.w, 2)}) =$ <b>${_f(r0.gammaD, 3)} gr/cm³</b></div>
-              <div>• $ZAV_1 = (${_f(p.gs, 3)} \\times 1) / (1 + (${_f(r0.w, 2)}/100)\\times ${_f(p.gs, 3)}) =$ <b>${_f(r0.zav, 3)} gr/cm³</b></div>
+              <div>• Titik 1: $W_{\\text{tanah basah}} = ${_f(r0.tanahCetakan, 1)} - 1714{,}1 = ${_f(r0.tanahBasah, 1)}\\text{ g}$ → $\\gamma = \\frac{${_f(r0.tanahBasah, 1)}}{943{,}7} =$ <b>${_f(r0.gamma, 3)} gr/cm³</b></div>
+              <div>• Kadar air $w_1 =$ <b>${_f(r0.w, 2)}%</b> → $\\gamma_{d1} = \\frac{${_f(r0.gamma, 3)} \\times 100}{100 + ${_f(r0.w, 2)}} =$ <b>${_f(r0.gammaD, 3)} gr/cm³</b></div>
+              <div>• $ZAV_1 = \\frac{${_f(p.gs, 3)} \\times 1}{1 + \\frac{${_f(r0.w, 2)}}{100} \\times ${_f(p.gs, 3)}} =$ <b>${_f(r0.zav, 3)} gr/cm³</b></div>
               <div class="overflow-x-auto">
                 <table class="lab-table">
                   <thead><tr><th>Titik</th><th>Air (cc)</th><th>w (%)</th><th>γd (gr/cm³)</th><th>ZAV (gr/cm³)</th></tr></thead>
@@ -1648,7 +1648,7 @@ window.BELAJAR_MODULES.push(
         ],
         keluarKe: [
           { ujiId: '3.6', label: '3.6 CBR', nilai: 'Memberikan acuan kadar air pencampuran sampel CBR (14,33% pada modul 3.6)' },
-          { ujiId: '2.4', label: '2.4 Sand Cone', nilai: 'Menjadi standar acuan γd lab untuk derajat kepadatan I = γd lap / γd lab' }
+          { ujiId: '2.4', label: '2.4 Sand Cone', nilai: 'Menjadi standar acuan $\\gamma_{d\\text{ lab}}$ untuk derajat kepadatan $I = \\frac{\\gamma_{d\\text{ lap}}}{\\gamma_{d\\text{ lab}}}$' }
         ]
       }
     }
@@ -1732,7 +1732,7 @@ window.BELAJAR_MODULES.push(
                   </tbody>
                 </table>
               </div>
-              <div class="text-[11px] text-slate-600">Contoh rumus 3×10: $\\text{CBR}_{2,54} = (${_f(sets[0].p254, 3)} / 13{,}35) \\times 100\\% = ${_f(sets[0].cbr254, 3)}\\%$.</div>
+              <div class="text-[11px] text-slate-600">Contoh rumus 3×10: $\\text{CBR}_{2,54} = \\frac{${_f(sets[0].p254, 3)}}{13{,}35} \\times 100\\% = ${_f(sets[0].cbr254, 3)}\\%$.</div>
             </div>`,
           maknaHasil: [
             `Pada semua energi tumbukan, nilai <b>CBR 2,54 mm</b> (${sets.map(s => _f(s.cbr254, 2) + '%').join(' → ')}) lebih besar daripada CBR 5,08 mm dan naik konsisten dari 3×10 ke 3×30 ke 3×65 tumbukan.`,
@@ -1869,23 +1869,23 @@ window.BELAJAR_MODULES.push(
           dicari: 'Visualisasi pemampatan (pembebanan) & pengembangan (unloading) serta nilai kemiringan Indeks Kompresi (Cc).',
           sumbuX: 'Tegangan p (kg/cm²) — skala linier 0–1,1 kg/cm² pada MM Block form kelompok (dalam teori umum sering juga memakai skala log p).',
           sumbuY: 'Angka Pori e — skala linier dengan break 0 // (1 kotak = 0,01).',
-          sumberData: 'Dari hasil perhitungan per tahap (p = 9×beban/A dan e = e0 − ΣΔe).',
+          sumberData: 'Dari hasil perhitungan per tahap ($p = \\frac{9 \\times \\text{beban}}{A}$ dan $e = e_0 - \\Sigma\\Delta e$).',
           caraBaca: 'Kurva biru turun saat pembebanan (0,5 → 1,0 → 2,0 kg) dan kurva merah sedikit naik kembali saat pelepasan (2,0 → 1,0 → 0,5 kg).'
         },
         {
-          namaGrafik: 'Grafik 2–4/4: 3 Kurva Akar Waktu Taylor (√t vs R) untuk Beban 0,5 kg, 1,0 kg, 2,0 kg',
-          dicari: 'Mencari nilai √t₉₀ → t₉₀ guna menghitung Koefisien Konsolidasi (Cv).',
-          sumbuX: '√t (√menit) — skala linier (0–3 √mnt untuk beban 0,5 & 1 kg; 0–8 √mnt untuk beban 2 kg), dihitung dari akar waktu form.',
-          sumbuY: 'Pembacaan Arloji R (div) — skala linier TERBALIK (angka kecil di atas → angka besar di bawah), langsung dari kolom mentah tabel arloji form.',
-          sumberData: 'Sumbu X = akar waktu (hasil olah); Sumbu Y = bacaan arloji R langsung dari Form.',
-          caraBaca: 'Tarik garis lurus melewati bagian awal kurva hingga memotong √t = 0 (titik ds). Buat garis bantu kedua dari ds dengan absis dikali 1,15 (kemiringan m/1,15). Perpotongan garis 1,15× dengan kurva uji memberikan titik √t₉₀ → kuadratkan menjadi t₉₀ (menit) → kali 60 jadi detik untuk rumus Cv.'
+          namaGrafik: 'Grafik 2–4/4: 3 Kurva Akar Waktu Taylor ($\\sqrt{t}$ vs $R$) untuk Beban 0,5 kg, 1,0 kg, 2,0 kg',
+          dicari: 'Mencari nilai $\\sqrt{t_{90}} \\rightarrow t_{90}$ guna menghitung Koefisien Konsolidasi ($C_v$).',
+          sumbuX: '$\\sqrt{t}$ ($\\sqrt{\\text{menit}}$) — skala linier (0–3 $\\sqrt{\\text{mnt}}$ untuk beban 0,5 & 1 kg; 0–8 $\\sqrt{\\text{mnt}}$ untuk beban 2 kg), dihitung dari akar waktu form.',
+          sumbuY: 'Pembacaan Arloji $R$ (div) — skala linier TERBALIK (angka kecil di atas → angka besar di bawah), langsung dari kolom mentah tabel arloji form.',
+          sumberData: 'Sumbu X = akar waktu (hasil olah); Sumbu Y = bacaan arloji $R$ langsung dari Form.',
+          caraBaca: 'Tarik garis lurus melewati bagian awal kurva hingga memotong $\\sqrt{t} = 0$ (titik $d_s$). Buat garis bantu kedua dari $d_s$ dengan absis dikali $1{,}15$ (kemiringan $\\frac{m}{1{,}15}$). Perpotongan garis $1{,}15\\times$ dengan kurva uji memberikan titik $\\sqrt{t_{90}} \\rightarrow t_{90} \\rightarrow C_v$.'
         }
       ],
       b7_korelasi: {
         masukDari: [
           { ujiId: '2.5', label: '2.5 Boring & Sampling', nilai: 'Wajib sampel UDS dari Tabung Shelby' },
-          { ujiId: '3.1.1', label: '3.1.1 Kadar Air', nilai: 'Kadar air awal w0 (untuk Wk, e0, Sr) & w sesudah uji' },
-          { ujiId: '3.1.2', label: '3.1.2 Berat Spesifik', nilai: 'Konsep Gs untuk mencari Hs = Wk/(Gs·A); Form R1 memakai 2,650' }
+          { ujiId: '3.1.1', label: '3.1.1 Kadar Air', nilai: 'Kadar air awal $w_0$ (untuk $W_k, e_0, S_r$) & $w$ sesudah uji' },
+          { ujiId: '3.1.2', label: '3.1.2 Berat Spesifik', nilai: 'Konsep $G_s$ untuk mencari $H_s = \\frac{W_k}{G_s \\cdot A}$; Form R1 memakai $2{,}650$' }
         ],
         keluarKe: [
           { ujiId: '3.8', label: '3.8 UCS & 3.9 Direct Shear', nilai: 'Melengkapi analisis stabilitas & penurunan jangka panjang pondasi' }
@@ -1899,7 +1899,7 @@ window.BELAJAR_MODULES.push(
     tahap: 'tahap5',
     kode: '3.8',
     title: 'Pemeriksaan Kuat Tekan Bebas (Unconfined Compressive Strength / UCS)',
-    subtitle: 'Menentukan kuat tekan bebas (qu) dan kuat geser tak terdrainase (cu = qu/2) silinder lempung tanpa tekanan lateral.',
+    subtitle: 'Menentukan kuat tekan bebas ($q_u$) dan kuat geser tak terdrainase ($c_u = \\frac{q_u}{2}$) silinder lempung tanpa tekanan lateral.',
     hasCalc: true,
     hasGraph: true,
     sampleType: 'UDS',
@@ -1913,12 +1913,12 @@ window.BELAJAR_MODULES.push(
     },
     blocks: {
       b1_tujuan: `
-        <p>Pemeriksaan <b>Kuat Tekan Bebas (<i>Unconfined Compressive Strength</i> / UCS)</b> bertujuan menentukan <b>kuat tekan bebas ($q_u$)</b> sampel tanah kohesif (tanpa tekanan pengekang samping $\\sigma_3 = 0$) serta <b>kuat geser tak terdrainase ($c_u = q_u / 2$)</b>.</p>
+        <p>Pemeriksaan <b>Kuat Tekan Bebas (<i>Unconfined Compressive Strength</i> / UCS)</b> bertujuan menentukan <b>kuat tekan bebas ($q_u$)</b> sampel tanah kohesif (tanpa tekanan pengekang samping $\\sigma_3 = 0$) serta <b>kuat geser tak terdrainase ($c_u = \\frac{q_u}{2}$)</b>.</p>
         <p class="mt-2">Secara teoretis (<code>BAB 3.8</code>), uji ini juga dapat membandingkan kekuatan asli (<i>undisturbed</i>) terhadap kekuatan cetak ulang (<i>remoulded</i>) untuk menilai sensitivitas tanah ($S_t$), sangat penting untuk memperkirakan daya dukung pondasi dangkal pada lempung jenuh dan stabilitas galian sementara.</p>`,
       b2_teori: `
         <p>Bayangkan silinder tanah lempung UDS ditekan vertikal dari atas tanpa adanya dinding atau tekanan air yang menahannya dari samping ($\\sigma_3 = 0$). Karena tanah kohesif memiliki kohesi &amp; tegangan kapiler negatif di porinya, silinder mampu berdiri dan menahan beban tekan sampai akhirnya retak/hancur pada tegangan puncak <b>$q_u = \\sigma_{1\\text{ maks}}$</b>.</p>
-        <p class="mt-2"><b>Mengapa luas penampang harus dikoreksi ($A = A_0 / (1 - \\varepsilon)$)?</b><br/>
-        Saat silinder ditekan ke bawah memendek sebesar regangan $\\varepsilon = \\Delta L / L_0$, volumenya relatif konstan sehingga bagian tengah silinder <b>menggembung melebar ke samping</b>! Jika kita membagi gaya tekan dengan luas awal $A_0$, tegangan yang dihitung akan terlalu besar (tidak akurat). Dengan membagi $A_0$ dengan faktor $(1 - \\varepsilon)$, kita memperoleh luas penampang aktual di tiap detik. Dan pada kondisi $\\varphi_u = 0$ (lempung jenuh undrained), lingkaran Mohr yang menyentuh $\\sigma_3 = 0$ dan $\\sigma_1 = q_u$ memiliki jari-jari tepat <b>$c_u = q_u / 2$</b>.</p>`,
+        <p class="mt-2"><b>Mengapa luas penampang harus dikoreksi ($A = \\frac{A_0}{1 - \\varepsilon}$)?</b><br/>
+        Saat silinder ditekan ke bawah memendek sebesar regangan $\\varepsilon = \\frac{\\Delta L}{L_0}$, volumenya relatif konstan sehingga bagian tengah silinder <b>menggembung melebar ke samping</b>! Jika kita membagi gaya tekan dengan luas awal $A_0$, tegangan yang dihitung akan terlalu besar (tidak akurat). Dengan membagi $A_0$ dengan faktor $(1 - \\varepsilon)$, kita memperoleh luas penampang aktual di tiap detik. Dan pada kondisi $\\varphi_u = 0$ (lempung jenuh undrained), lingkaran Mohr yang menyentuh $\\sigma_3 = 0$ dan $\\sigma_1 = q_u$ memiliki jari-jari tepat <b>$c_u = \\frac{q_u}{2}$</b>.</p>`,
       b3_alat_prosedur: {
         alat: [
           'Pesawat tekan bebas (Unconfined Compression Strength Machine) lengkap dengan proving ring (kalibrasi 0,0045) & arloji regangan',
@@ -1965,11 +1965,11 @@ window.BELAJAR_MODULES.push(
           contohSubstitusiHtml: `
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
               <div class="font-bold text-slate-900">Contoh Menit ke-1 (Page Perhitungan) &amp; Rekap Puncak (Δ = +${_f(R.delta, 2)}):</div>
-              <div>• Pada $t = 1\\text{ mnt}$: Regangan div = 70 → $\\varepsilon = (70 \\times 0{,}01)/66 = ${_f(r.eps, 5)}$ → $(1 - \\varepsilon) = ${_f(1 - r.eps, 5)}$</div>
-              <div>• Dial beban = ${_f(r.loadDiv, 2)} → Beban = ${_f(r.loadDiv, 2)} × 0,0045 = <b>${_f(bebanKn, 5)} kN</b></div>
-              <div>• Luas terkoreksi = (${_f(luasMm2, 1)} × 10⁻⁶) / ${_f(1 - r.eps, 5)} = <b>${_f(aKorM2, 6)} m²</b></div>
-              <div>• Tegangan (langkah laporan) = ${_f(bebanKn, 5)} / ${_f(aKorM2, 6)} = <b>${_f(tegKpa, 4)} kPa</b> (${_f(r.teg, 4)} kg/cm² di tabel form)</div>
-              <div class="pt-1 border-t border-slate-200">Puncak Uji (Form): <b class="text-blue-700">$q_u = ${_f(u.qu, 4)}\\text{ kg/cm}^2$</b> ($${_f(u.quKpa, 2)}\\text{ kPa}$$) • <b class="text-emerald-700">$c_u = q_u/2 = ${_f(u.cu, 4)}\\text{ kg/cm}^2$</b></div>
+              <div>• Pada $t = 1\\text{ mnt}$: Regangan div = 70 → $\\varepsilon = \\frac{70 \\times 0{,}01}{66} = ${_f(r.eps, 5)}$ → $(1 - \\varepsilon) = ${_f(1 - r.eps, 5)}$</div>
+              <div>• Dial beban = ${_f(r.loadDiv, 2)} → Beban $= ${_f(r.loadDiv, 2)} \\times 0{,}0045 =$ <b>${_f(bebanKn, 5)} kN</b></div>
+              <div>• Luas terkoreksi $= \\frac{${_f(luasMm2, 1)} \\times 10^{-6}}{${_f(1 - r.eps, 5)}} =$ <b>${_f(aKorM2, 6)} m²</b></div>
+              <div>• Tegangan (langkah laporan) $= \\frac{${_f(bebanKn, 5)}}{${_f(aKorM2, 6)}} =$ <b>${_f(tegKpa, 4)} kPa</b> (${_f(r.teg, 4)} kg/cm² di tabel form)</div>
+              <div class="pt-1 border-t border-slate-200">Puncak Uji (Form): <b class="text-blue-700">$q_u = ${_f(u.qu, 4)}\\text{ kg/cm}^2$</b> (${_f(u.quKpa, 2)} kPa) • <b class="text-emerald-700">$c_u = \\frac{q_u}{2} = ${_f(u.cu, 4)}\\text{ kg/cm}^2$</b></div>
             </div>`,
           maknaHasil: [
             `Pada Δ = +${_f(R.delta, 2)}, diperoleh <b>qu = ${_f(u.qu, 4)} kg/cm²</b> (≈ ${_f(u.quKpa, 2)} kPa) dan <b>cu = ${_f(u.cu, 4)} kg/cm²</b>.`,
@@ -1984,7 +1984,7 @@ window.BELAJAR_MODULES.push(
           sumbuX: 'Regangan Aksial ε — skala linier 0–0,07 (1 kotak = 0,005 di MM Block).',
           sumbuY: 'Tegangan σ (kg/cm²) — skala linier dari 0 ke atas (1 kotak = 0,05 kg/cm²).',
           sumberData: 'Baik X (ε) maupun Y (σ) keduanya berasal dari hasil perhitungan langkah 1 & 3 (bukan kolom dial mentah langsung).',
-          caraBaca: `Baca puncak tertinggi kurva pada ordinat Y, yaitu qu = ${_f(R.ucs.qu, 4)} kg/cm², lalu bagi 2 untuk mendapat cu = ${_f(R.ucs.cu, 4)} kg/cm².`
+          caraBaca: `Baca puncak tertinggi kurva pada ordinat Y, yaitu $q_u = ${_f(R.ucs.qu, 4)}\\text{ kg/cm}^2$, lalu bagi 2 untuk mendapat $c_u = \\frac{q_u}{2} = ${_f(R.ucs.cu, 4)}\\text{ kg/cm}^2$.`
         }
       ],
       b7_korelasi: {
@@ -2073,7 +2073,7 @@ window.BELAJAR_MODULES.push(
           contohSubstitusiHtml: `
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
               <div class="font-bold text-slate-900">Hasil Perhitungan 3 Benda Uji (Δ = +${_f(R.delta, 2)}):</div>
-              <div>• Contoh BU 1: $\\sigma_1 = 3{,}229 / 31{,}256 = ${_f(ds.sigma[0], 3)}\\text{ kg/cm}^2$; Dial maks $= ${_f(dMax1, 2)}$ → $P_1 = ${_f(dMax1, 2)} \\times 0{,}540 = ${_f(gayaMax1, 3)}\\text{ kg}$ → $\\tau_{\\text{maks},1} = ${_f(ds.tauMax[0], 4)}\\text{ kg/cm}^2$.</div>
+              <div>• Contoh BU 1: $\\sigma_1 = \\frac{3{,}229}{31{,}256} = ${_f(ds.sigma[0], 3)}\\text{ kg/cm}^2$; Dial maks $= ${_f(dMax1, 2)}$ → $P_1 = ${_f(dMax1, 2)} \\times 0{,}540 = ${_f(gayaMax1, 3)}\\text{ kg}$ → $\\tau_{\\text{maks},1} = \\frac{${_f(gayaMax1, 3)}}{31{,}256} = ${_f(ds.tauMax[0], 4)}\\text{ kg/cm}^2$.</div>
               <div class="grid grid-cols-3 gap-2">
                 <div class="p-2 bg-white rounded border"><b>BU 1</b><br/>σ = ${_f(ds.sigma[0], 3)}<br/>τ maks = ${_f(ds.tauMax[0], 4)}</div>
                 <div class="p-2 bg-white rounded border"><b>BU 2</b><br/>σ = ${_f(ds.sigma[1], 3)}<br/>τ maks = ${_f(ds.tauMax[1], 4)}</div>
@@ -2165,8 +2165,8 @@ window.BELAJAR_MODULES.push(
         sampelAsal: 'Wajib memakai <b>Tanah Tak Terganggu (UDS)</b> (2–3 benda uji dengan tekanan sel $\\sigma_3$ bertingkat).',
         kolomForm: [
           { simbol: 'σ3', nama: 'Tekanan Sel / Chamber Pressure', satuan: 'kg/cm² atau kPa', fungsi: 'Mensimulasikan tekanan keliling lateral tanah di lapangan.' },
-          { simbol: 't & ϑ', nama: 'Waktu & Deformasi Vertikal', satuan: 'mnt & mm', fungsi: 'Menghitung regangan vertikal ε = ϑ / Lo (berhenti maks 20%).' },
-          { simbol: 'Proving Ring', nama: 'Pembacaan Gaya Aksial (Deviator)', satuan: 'div', fungsi: 'Menghitung tegangan deviator Δσ = σ1 − σ3.' },
+          { simbol: 't & ϑ', nama: 'Waktu & Deformasi Vertikal', satuan: 'mnt & mm', fungsi: 'Menghitung regangan vertikal $\\varepsilon = \\frac{\\vartheta}{L_0}$ (berhenti maks 20%).' },
+          { simbol: 'Proving Ring', nama: 'Pembacaan Gaya Aksial (Deviator)', satuan: 'div', fungsi: 'Menghitung tegangan deviator $\\Delta\\sigma = \\sigma_1 - \\sigma_3$.' },
           { simbol: 'u', nama: 'Tegangan Air Pori', satuan: 'kPa / kg/cm²', fungsi: 'Menghitung tegangan efektif bila uji CU/CD.' }
         ],
         note: 'Form pencatatan angka & pengolahan data Triaksial belum tersedia di sumber (/laprak maupun /module).'
@@ -2256,7 +2256,7 @@ window.BELAJAR_MODULES.push(
               <div class="font-bold text-slate-900">Hasil 3 Percobaan Constant Head (h = 70 cm, t = 30 dtk • Δ = +${_f(R.delta, 2)}):</div>
               <div>• $A = 0{,}25 \\times 3{,}14 \\times 6{,}35^2 =$ <b>${_f(p.A, 4)} cm²</b></div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                ${p.trials.map(tr => `<div class="p-2 bg-white rounded border"><b>Percobaan ${tr.no}</b><br/>V = ${_f(tr.V, 2)} cm³<br/>Q = ${_f(tr.Q, 4)} cm³/dt<br/>k = <b class="text-blue-700">${_f(tr.k, 6)} cm/dt</b></div>`).join('')}
+                ${p.trials.map(tr => `<div class="p-2 bg-white rounded border"><b>Percobaan ${tr.no}</b><br/>$V = ${_f(tr.V, 2)}\\text{ cm}^3$<br/>$Q = \\frac{${_f(tr.V, 2)}}{30} = ${_f(tr.Q, 4)}\\text{ cm}^3/\\text{dt}$<br/>$k = \\frac{${_f(tr.Q, 4)} \\times 6}{${_f(p.A, 4)} \\times 70} =$ <b class="text-blue-700">${_f(tr.k, 6)} cm/dt</b></div>`).join('')}
               </div>
               <div>• Rata-rata Koefisien Permeabilitas: <b class="text-emerald-700">$k_{\\text{rata}} = ${_f(p.kAvg, 6)}\\text{ cm/detik}$</b></div>
             </div>`,

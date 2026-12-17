@@ -32,13 +32,13 @@
         kategori: '2. Peta Korelasi',
         pertanyaan: 'Apa kegunaan utama membaca Tabel Peta Korelasi di Tahap 0 sebelum mempelajari tiap percobaan secara terpisah?',
         opsi: [
-          'Melihat nilai hasil uji A (mis. w, Gs, atau w_opt) mana saja yang menjadi input wajib untuk uji B dan C.',
+          'Melihat nilai hasil uji A (mis. $w$, $G_s$, atau $w_{\\text{opt}}$) mana saja yang menjadi input wajib untuk uji B dan C.',
           'Mengubah seluruh hasil uji mekanika menjadi angka N-SPT secara otomatis.',
           'Menyamakan semua satuan berat menjadi persen tanpa menimbang sampel.',
           'Menghilangkan kebutuhan uji Atterberg apabila nilai Sondir sudah diukur.'
         ],
         jawaban: 0,
-        pembahasan: 'Pengujian Mektan saling terhubung: misalnya w dan Gs dipakai ulang di Pemadatan, Hidrometer, serta Konsolidasi, sedangkan w_opt Proctor menentukan kadar air campuran CBR.'
+        pembahasan: 'Pengujian Mektan saling terhubung: misalnya $w$ dan $G_s$ dipakai ulang di Pemadatan, Hidrometer, serta Konsolidasi, sedangkan $w_{\\text{opt}}$ Proctor menentukan kadar air campuran CBR.'
       },
       {
         id: 'm0_q3',
@@ -50,10 +50,10 @@
           'Karena grafik MM Block hanya menerima angka puluhan bulat.',
           'Karena semua grafik laboratorium dilarang memakai hasil penimbangan cawan.',
           'Karena setiap percobaan wajib dihitung dengan skala logaritmik di sumbu Y.',
-          'Karena angka alat seperti kedalaman Sondir bisa langsung dibaca, sedangkan besaran seperti % kadar air atau γd harus dihitung dari massa dan volume dulu.'
+          'Karena angka alat seperti kedalaman Sondir bisa langsung dibaca, sedangkan besaran seperti kadar air ($w$) atau kepadatan kering ($\\gamma_d$) harus dihitung dari massa dan volume dulu.'
         ],
         jawaban: 3,
-        pembahasan: 'Angka pembacaan langsung (kedalaman, ketukan N, penetrasi piston) tersedia di Form, sedangkan variabel turunan (w, γd, diameter Stokes, tegangan τ) harus dihitung lewat rumus dulu sebelum digambar.'
+        pembahasan: 'Angka pembacaan langsung (kedalaman, ketukan $N$, penetrasi piston) tersedia di Form, sedangkan variabel turunan ($w$, $\\gamma_d$, diameter Stokes, tegangan $\\tau$) harus dihitung lewat rumus dulu sebelum digambar.'
       }
     ],
 
@@ -66,7 +66,7 @@
         pertanyaan: 'Dua perlawanan tanah apakah yang diukur oleh kerucut bikonus pada uji Sondir (CPT)?',
         opsi: [
           'Kadar air alami (w) dan koefisien rembesan (k).',
-          'Tahanan ujung konus (PK/qc) dan gesekan selimut jaket (HL/fs = JP − PK).',
+          'Tahanan ujung konus ($PK / q_c$) dan gesekan selimut jaket ($HL = JP - PK$).',
           'Batas cair tanah dan nilai indeks pemampatan (Cc).',
           'Berat isi kering maksimum dan derajat kejenuhan.'
         ],
@@ -96,12 +96,12 @@
         pertanyaan: 'Pada Grafik Sondir (MM Block), bagaimana kedudukan sumbu serta asal nilai JHL (Jumlah Hambatan Lekat)?',
         opsi: [
           'Sumbu Y ke bawah adalah waktu (menit); JHL diplot langsung dari PK × 20.',
-          'Sumbu X adalah kedalaman (m); JHL merupakan rasio PK / JP dalam persen.',
-          'Sumbu X adalah PK (kg/cm²) & JHL (kg/cm); Sumbu Y ke bawah adalah Kedalaman (m); JHL berasal dari akumulasi HL × 20/10.',
+          'Sumbu X adalah kedalaman (m); JHL merupakan rasio $\\frac{PK}{JP}$ dalam persen.',
+          'Sumbu X adalah $PK$ (kg/cm²) & $JHL$ (kg/cm); Sumbu Y ke bawah adalah Kedalaman (m); JHL berasal dari akumulasi $HL \\times \\frac{20}{10}$.',
           'Grafik Sondir memakai sumbu X skala logaritmik diameter butiran.'
         ],
         jawaban: 2,
-        pembahasan: 'Kedalaman (0,00–10,80 m per 0,20 m) diplot vertikal ke bawah di Sumbu Y, sedangkan Sumbu X atas menampilkan profil PK dan akumulasi JHL = Σ(HL × 20/10) untuk menilai daya dukung lapisan.'
+        pembahasan: 'Kedalaman ($0{,}00$–$10{,}80\\text{ m}$ per $0{,}20\\text{ m}$) diplot vertikal ke bawah di Sumbu Y, sedangkan Sumbu X atas menampilkan profil $PK$ dan akumulasi $JHL = \\sum\\left(HL \\times \\frac{20}{10}\\right)$ untuk menilai daya dukung lapisan.'
       }
     ],
 
@@ -135,7 +135,7 @@
           'Menjumlahkan N2 + N3 (30 cm terakhir); 15 cm awal (N1) diabaikan karena dasar lubang bor umumnya sudah terganggu.'
         ],
         jawaban: 3,
-        pembahasan: 'Ingat patokan praktisnya: palu 63,5 kg dijatuhkan setinggi 76 cm. Penetrasi 15 cm pertama hanya penyesuaian awal (seating) di dasar lubang bor yang kotor/terganggu, jadi N-SPT = N2 + N3.'
+        pembahasan: 'Ingat patokan praktisnya: palu $63{,}5\\text{ kg}$ dijatuhkan setinggi $76\\text{ cm}$. Penetrasi $15\\text{ cm}$ pertama hanya penyesuaian awal (seating) di dasar lubang bor yang kotor/terganggu, jadi $N\\text{-SPT} = N_2 + N_3$.'
       }
     ],
 
@@ -187,7 +187,7 @@
           'Untuk mengukur secara akurat volume lubang galian yang bentuknya tidak beraturan.'
         ],
         jawaban: 3,
-        pembahasan: 'Kita tidak bisa mengukur volume lubang galian tanah dengan penggaris karena dindingnya kasar. Dengan mengetahui berat jenis pasir kuarsa (γ_sand), berat pasir yang mengisi lubang langsung memberi volumenya.'
+        pembahasan: 'Kita tidak bisa mengukur volume lubang galian tanah dengan penggaris karena dindingnya kasar. Dengan mengetahui berat jenis pasir kuarsa ($\\gamma_{\\text{sand}}$), berat pasir yang mengisi lubang langsung memberi volumenya.'
       },
       {
         id: 'm24_q2',
@@ -209,15 +209,15 @@
         tahap: 'tahap1',
         modulId: '2.4',
         kategori: '3. Korelasi Uji',
-        pertanyaan: 'Setelah γb lapangan diperoleh dari Sand Cone, hasil dari dua uji BAB III manakah yang dipakai mengecek kepadatan kering lapangan & persentase mutunya?',
+        pertanyaan: 'Setelah $\\gamma_b$ lapangan diperoleh dari Sand Cone, hasil dari dua uji BAB III manakah yang dipakai mengecek kepadatan kering lapangan & persentase mutunya?',
         opsi: [
-          '3.1.1 Kadar Air (untuk hitung γd lapangan) & 3.5 Pemadatan Proctor (γd maks lab sebagai pembanding).',
+          '3.1.1 Kadar Air (untuk hitung $\\gamma_d$ lapangan) & 3.5 Pemadatan Proctor ($\\gamma_{d\\text{ maks}}$ lab sebagai pembanding).',
           '3.8 Kuat Tekan Bebas dan 3.9 Direct Shear.',
           '3.2.1 Batas Cair dan 3.3.1 Analisa Saringan.',
           '3.7 Konsolidasi dan 3.11 Permeabilitas.'
         ],
         jawaban: 0,
-        pembahasan: 'Kadar air lapangan mengubah γb menjadi kepadatan kering γd = γb / (1 + w/100). Lalu nilai γd lapangan dibagi γd maksimum hasil uji Pemadatan Proctor (3.5) untuk melihat apakah mencapai syarat >= 95%.'
+        pembahasan: 'Kadar air lapangan mengubah $\\gamma_b$ menjadi kepadatan kering $\\gamma_d = \\frac{\\gamma_b}{1 + w/100}$. Lalu nilai $\\gamma_d$ lapangan dibagi $\\gamma_{d\\text{ maks}}$ hasil uji Pemadatan Proctor (3.5) untuk melihat apakah mencapai syarat $\\ge 95\\%$.'
       }
     ],
 
@@ -275,7 +275,7 @@
         tahap: 'tahap2',
         modulId: '3.1.1',
         kategori: '1. Konsep Kadar Air',
-        pertanyaan: 'Dalam rumus Kadar Air w = (W_air / W_kering) × 100%, mengapa pembaginya memakai berat tanah KERING oven, bukan berat basah?',
+        pertanyaan: 'Dalam rumus Kadar Air $w = \\frac{W_{\\text{air}}}{W_{\\text{kering}}} \\times 100\\%$, mengapa pembaginya memakai berat tanah KERING oven, bukan berat basah?',
         opsi: [
           'Karena massa butiran padat kering tetap konstan, sedangkan berat air selalu berubah-ubah oleh cuaca.',
           'Karena tanah basah mustahil ditimbang memakai timbangan digital lab.',
@@ -283,7 +283,7 @@
           'Karena cawan aluminium akan meleleh jika ditimbang bersama tanah basah.'
         ],
         jawaban: 0,
-        pembahasan: 'Acuan massa harus tetap agar konsisten membandingkan kondisi tanah dari waktu ke waktu; yang konstan hanyalah berat mineral padat keringnya (W2 − W3).'
+        pembahasan: 'Acuan massa harus tetap agar konsisten membandingkan kondisi tanah dari waktu ke waktu; yang konstan hanyalah berat mineral padat keringnya ($W_2 - W_3$).'
       },
       {
         id: 'm311_q2',
@@ -295,10 +295,10 @@
           'Memakai suhu oven tepat 110 °C selama 24 jam penuh.',
           'Mendinginkan cawan sebelum menimbang W2.',
           'Menimbang cawan kosong terlebih dahulu lalu memberi kode label UDS dan DS.',
-          'Menunda penimbangan W1 sehingga air menguap, atau salah menukar penyebut menjadi (W3 − W2) alih-alih (W2 − W3).'
+          'Menunda penimbangan $W_1$ sehingga air menguap, atau salah menukar penyebut menjadi $(W_3 - W_2)$ alih-alih $(W_2 - W_3)$.'
         ],
         jawaban: 3,
-        pembahasan: 'W1 harus cepat ditimbang sebelum kelembapan alami kabur, dan selalu ingat logika rumus: Berat Air (W1 − W2) dibagi Berat Tanah Kering (W2 − W3), jangan sampai tertukar huruf cawan!'
+        pembahasan: '$W_1$ harus cepat ditimbang sebelum kelembapan alami kabur, dan selalu ingat logika rumus $w = \\frac{W_1 - W_2}{W_2 - W_3} \\times 100\\%$ (Berat Air dibagi Berat Tanah Kering), jangan sampai tertukar huruf cawan!'
       },
       {
         id: 'm311_q3',
@@ -346,7 +346,7 @@
           'Karena suhu air tidak memengaruhi pembacaan massa jenis air.'
         ],
         jawaban: 0,
-        pembahasan: 'Udara terjebak menempati ruang namun sangat ringan, membuat penyebut volume terdesak (W4 + (W2−W1) − W3) membesar secara palsu sehingga nilai Gs turun jauh dari kenyataan.'
+        pembahasan: 'Udara terjebak menempati ruang namun sangat ringan, membuat penyebut volume terdesak $W_4 + (W_2 - W_1) - W_3$ pada rumus $G_s = \\frac{W_2 - W_1}{W_4 + (W_2 - W_1) - W_3}$ membesar palsu sehingga nilai $G_s$ turun.'
       },
       {
         id: 'm312_q3',
@@ -406,10 +406,10 @@
           'Sumbu X = Kadar air form; Sumbu Y = Berat cawan; LL dibaca pada ketukan ke-10.',
           'Sumbu X = Penetrasi piston; Sumbu Y = Beban; LL dibaca pada 2,54 mm.',
           'Sumbu X = Diameter butir; Sumbu Y = Persen lolos; LL dibaca pada 50%.',
-          'Sumbu X = Jumlah ketukan N (Form, skala log); Sumbu Y = Kadar air hitung (linier); LL dibaca pada N = 25.'
+          'Sumbu X = Jumlah ketukan $N$ (Form, skala log); Sumbu Y = Kadar air hitung (linier); $LL$ dibaca pada $N = 25$.'
         ],
         jawaban: 3,
-        pembahasan: 'Empat titik ketukan N dari Form diplot ke sumbu mendatar logaritmik melawan kadar air hasil oven tiap titik. Tarik regresi garis lurus dan baca kadar air tepat pada N = 25.'
+        pembahasan: 'Empat titik ketukan $N$ dari Form diplot ke sumbu mendatar logaritmik melawan kadar air hasil oven tiap titik. Tarik regresi garis lurus dan baca kadar air tepat pada $N = 25$.'
       }
     ],
 
@@ -436,13 +436,13 @@
         kategori: '2. Rumus PI & Makna',
         pertanyaan: 'Bagaimana rumus Indeks Plastisitas (PI) dan apa maknanya jika suatu tanah memiliki PI sangat besar?',
         opsi: [
-          'PI = LL + PL; berarti tanah didominasi oleh pasir kasar tidak kohesif.',
-          'PI = PL / LL; berarti tanah sangat cepat mengalirkan air seperti kerikil.',
-          'PI = LL − PL; rentang kadar air plastis tanah lebar, biasanya kaya lempung dengan potensi kembang-susut tinggi.',
-          'PI = LL × 0,73; berarti tanah memenuhi syarat bebas banjir.'
+          '$PI = LL + PL$; berarti tanah didominasi oleh pasir kasar tidak kohesif.',
+          '$PI = \\frac{PL}{LL}$; berarti tanah sangat cepat mengalirkan air seperti kerikil.',
+          '$PI = LL - PL$; rentang kadar air plastis tanah lebar, biasanya kaya lempung dengan potensi kembang-susut tinggi.',
+          '$PI = LL \\times 0{,}73$; berarti tanah memenuhi syarat bebas banjir.'
         ],
         jawaban: 2,
-        pembahasan: 'PI = LL − PL mengukur lebar zona plastis tanah. Tanah dengan PI besar (mis. > 17%) cenderung sangat kohesif dan sensitif terhadap perubahan kadar air.'
+        pembahasan: '$PI = LL - PL$ mengukur lebar zona plastis tanah. Tanah dengan $PI$ besar (mis. $> 17\\%$) cenderung sangat kohesif dan sensitif terhadap perubahan kadar air.'
       },
       {
         id: 'm322_q3',
@@ -454,7 +454,7 @@
           'Karena nilai PL menggantikan % lolos saringan No. 200 di kurva saringan.',
           'Karena alat Casagrande dipakai untuk memadatkan cetakan CBR 3×30.',
           'Karena cawan PL harus dicelupkan ke dalam piknometer 3.1.2.',
-          'Karena nilai LL dari Flow Curve (3.2.1) wajib ada untuk menghitung PI = LL − PL yang diplot di Grafik Casagrande (3.4).'
+          'Karena nilai $LL$ dari Flow Curve (3.2.1) wajib ada untuk menghitung $PI = LL - PL$ yang diplot di Grafik Casagrande (3.4).'
         ],
         jawaban: 3,
         pembahasan: 'Di lembar Atterberg & Klasifikasi 3.4, kedua angka (LL dari 3.2.1 dan PL dari 3.2.2) bersatu menghasilkan PI untuk membaca klasifikasi USCS dan AASHTO.'
@@ -524,7 +524,7 @@
           'Menggunakan total berat seluruh saringan termasuk PAN sebagai penyebut.'
         ],
         jawaban: 1,
-        pembahasan: 'Persentase tertahan di saringan ke-i berasal dari jumlah kumulatif semua butir yang tertahan dari atas sampai ayakan tersebut (Σw), baru kemudian % Lolos = 100% − % Tertahan.'
+        pembahasan: 'Persentase tertahan di saringan ke-$i$ berasal dari jumlah kumulatif semua butir yang tertahan dari atas sampai ayakan tersebut ($\\Sigma w$), baru kemudian $\\%\\text{ Lolos} = 100\\% - \\%\\text{ Tertahan}$.'
       },
       {
         id: 'm331_q3',
@@ -533,13 +533,13 @@
         kategori: '3. Asal Grafik Semi-Log',
         pertanyaan: 'Pada Grafik Analisa Saringan (kertas semi-log SNI), besaran apa di Sumbu X vs Y dan kapan kurvanya butuh disambung ke Hidrometer?',
         opsi: [
-          'Sumbu X = Diameter ayakan (skala log), Y = % Lolos (linier); butuh Hidrometer bila lolos No. 200 masih tinggi sehingga D10 belum terbaca.',
+          'Sumbu X = Diameter ayakan (skala log), Y = % Lolos (linier); butuh Hidrometer bila lolos No. 200 masih tinggi sehingga $D_{10}$ belum terbaca.',
           'Sumbu X = Waktu getar mesin; Y = Berat air menguap; disambung bila lolos No. 4 di bawah 5%.',
           'Sumbu X = Kadar air; Y = Berat isi kering; disambung bila kurva memotong garis ZAV.',
           'Sumbu X = Jumlah ketukan; Y = % Tertahan; disambung untuk mencari nilai LL.'
         ],
         jawaban: 0,
-        pembahasan: 'Bila tanah lolos No. 200 > 10% (seperti pada sampel Kelompok 7 = 19,67%), kurva berhenti di atas garis 10% sehingga pembacaan D10 harus dilanjutkan lewat Hidrometer (3.3.2).'
+        pembahasan: 'Bila tanah lolos No. 200 $> 10\\%$ (seperti pada sampel Kelompok 7 $= 19{,}67\\%$), kurva berhenti di atas garis $10\\%$ sehingga pembacaan $D_{10}$ harus dilanjutkan lewat Hidrometer (3.3.2).'
       }
     ],
 
@@ -568,7 +568,7 @@
         opsi: [
           'Kadar air optimum (3.5) dan kohesi Direct Shear (3.9).',
           'Nilai CBR 5,08 mm (3.6) dan rasio gesekan Sondir (2.1).',
-          'Berat Spesifik Gs (3.1.2) untuk konstanta Stokes K & koreksi c, serta % Lolos No. 200 (3.3.1) untuk persentase gabungan N\'.',
+          'Berat Spesifik $G_s$ (3.1.2) untuk konstanta Stokes $K$ & koreksi $c$, serta $\\%\\text{ Lolos No. 200}$ (3.3.1) untuk persentase gabungan $N\'$.',
           'Batas Plastis (3.2.2) dan panjang lintasan drainase Konsolidasi (3.7).'
         ],
         jawaban: 2,
@@ -579,15 +579,15 @@
         tahap: 'tahap3',
         modulId: '3.3.2',
         kategori: '3. Asal Grafik & Parameter Cu/Cc',
-        pertanyaan: 'Setelah segmen Saringan & Hidrometer digabung pada grafik semi-log, nilai D10, D30, dan D60 dipakai untuk menghitung apa?',
+        pertanyaan: 'Setelah segmen Saringan & Hidrometer digabung pada grafik semi-log, nilai $D_{10}$, $D_{30}$, dan $D_{60}$ dipakai untuk menghitung apa?',
         opsi: [
-          'Batas Cair (LL) dan Indeks Plastisitas (PI).',
-          'Koefisien Keseragaman Cu = D60 / D10 dan Koefisien Kelengkungan Cc = D30² / (D10·D60).',
+          'Batas Cair ($LL$) dan Indeks Plastisitas ($PI$).',
+          'Koefisien Keseragaman $C_u = \\frac{D_{60}}{D_{10}}$ dan Koefisien Kelengkungan $C_c = \\frac{D_{30}^2}{D_{10} \\cdot D_{60}}$.',
           'Berat isi kering maksimum dan kadar air optimum.',
           'Koefisien konsolidasi Cv dan permeabilitas k.'
         ],
         jawaban: 1,
-        pembahasan: 'Diameter efektif D10, D30, dan D60 dari kurva gabungan dipakai mengevaluasi gradasi butiran lewat Cu dan Cc (untuk mengklasifikasikan bergradasi baik vs buruk).'
+        pembahasan: 'Diameter efektif $D_{10}$, $D_{30}$, dan $D_{60}$ dari kurva gabungan dipakai mengevaluasi gradasi butiran lewat $C_u$ dan $C_c$ (untuk mengklasifikasikan bergradasi baik vs buruk).'
       }
     ],
 
@@ -631,7 +631,7 @@
         opsi: [
           'Titik di kanan LL = 50% pasti pasir bersih (SW).',
           'Titik di sebelah kiri LL = 20% pasti kerikil (GW).',
-          'Titik di atas Garis A (PI = 0,73(LL − 20)) bersifat lempung (C); di bawah Garis A bersifat lanau/organik (M/O).',
+          'Titik di atas Garis A ($PI = 0{,}73(LL - 20)$) bersifat lempung ($C$); di bawah Garis A bersifat lanau/organik ($M/O$).',
           'Garis U memisahkan antara kelompok A-1 dan A-7 di AASHTO.'
         ],
         jawaban: 2,
@@ -649,33 +649,33 @@
         opsi: [
           'Batas cair (LL) dan batas plastis (PL).',
           'Kohesi (c) dan sudut geser dalam (φ).',
-          'Kadar air optimum (w_opt) dan kepadatan kering maksimum (γd maks).',
+          'Kadar air optimum ($w_{\\text{opt}}$) dan kepadatan kering maksimum ($\\gamma_{d\\text{ maks}}$).',
           'Koefisien konsolidasi (Cv) dan permeabilitas (k).'
         ],
         jawaban: 2,
-        pembahasan: 'Uji pemadatan menemukan seberapa banyak air yang paling pas (w_opt) agar alat pemadat menghasilkan tanah sepadat mungkin (γd maks).'
+        pembahasan: 'Uji pemadatan menemukan seberapa banyak air yang paling pas ($w_{\\text{opt}}$) agar alat pemadat menghasilkan tanah sepadat mungkin ($\\gamma_{d\\text{ maks}}$).'
       },
       {
         id: 'm35_q2',
         tahap: 'tahap4',
         modulId: '3.5',
         kategori: '2. Korelasi & Pengovenan',
-        pertanyaan: 'Selain menjadi pembanding kepadatan uji Sand Cone (2.4), ke uji manakah kadar air optimum w_opt dari Pemadatan dipakai langsung?',
+        pertanyaan: 'Selain menjadi pembanding kepadatan uji Sand Cone (2.4), ke uji manakah kadar air optimum $w_{\\text{opt}}$ dari Pemadatan dipakai langsung?',
         opsi: [
-          '3.6 CBR (patokan kadar air pencampuran benda uji CBR) & kurva ZAV memakai Gs dari 3.1.2.',
+          '3.6 CBR (patokan kadar air pencampuran benda uji CBR) & kurva ZAV memakai $G_s$ dari 3.1.2.',
           '2.1 Sondir (patokan tekanan manometer awal).',
           '3.3.1 Analisa Saringan (menentukan berat tertahan saringan No. 4).',
           '2.3 Vane Shear (mengatur kecepatan putaran bilah baling).'
         ],
         jawaban: 0,
-        pembahasan: 'Pemadatan menerima Gs dari 3.1.2 untuk garis ZAV serta memakai prosedur cawan kadar air 3.1.1; outputnya (w_opt & γd maks) mengalir ke uji CBR dan kontrol Sand Cone.'
+        pembahasan: 'Pemadatan menerima $G_s$ dari 3.1.2 untuk garis ZAV serta memakai prosedur cawan kadar air 3.1.1; outputnya ($w_{\\text{opt}}$ & $\\gamma_{d\\text{ maks}}$) mengalir ke uji CBR dan kontrol Sand Cone.'
       },
       {
         id: 'm35_q3',
         tahap: 'tahap4',
         modulId: '3.5',
         kategori: '3. Peta Grafik & Kurva ZAV',
-        pertanyaan: 'Pada Grafik Pemadatan (X = w hitung, Y = γd hitung), apa arti Garis Zero Air Voids (ZAV / S=100%)?',
+        pertanyaan: 'Pada Grafik Pemadatan ($X = w$ hitung, $Y = \\gamma_d$ hitung), apa arti Garis Zero Air Voids ($ZAV$ / $S=100\\%$)?',
         opsi: [
           'Garis target minimal agar tanah boleh melampaui ke kanan atas kurva ZAV.',
           'Batas kepadatan kering teoritis saat seluruh pori terisi 100% air tanpa udara; kurva tes lab tidak boleh melampauinya.',
@@ -713,7 +713,7 @@
           'Agar mahasiswa dapat membuang dua hasil percobaan yang paling rendah.',
           'Untuk mengubah tanah kohesif menjadi kerikil bergradasi baik.',
           'Karena cetakan CBR hanya muat 10 tumbukan di bagian atas.',
-          'Untuk memetakan kenaikan CBR seiring naiknya kepadatan (γd) pada kondisi kadar air optimum Proctor.'
+          'Untuk memetakan kenaikan CBR seiring naiknya kepadatan ($\\gamma_d$) pada kondisi kadar air optimum Proctor.'
         ],
         jawaban: 3,
         pembahasan: 'Tiga energi tumbukan menghasilkan kurva hubungan kepadatan kering vs CBR sehingga insinyur bisa membaca nilai CBR desain pada target pemadatan lapangan.'
@@ -760,26 +760,26 @@
         opsi: [
           'Kadar air optimum Proctor dan nilai CBR 2,54 mm.',
           'Batas Plastis (PL) dan % lolos saringan No. 40.',
-          'Kadar Air awal w0 (3.1.1) untuk mencari berat kering Wk & Berat Spesifik Gs (3.1.2 / 2,650 di form).',
+          'Kadar Air awal $w_0$ (3.1.1) untuk mencari berat kering $W_k$ & Berat Spesifik $G_s$ (3.1.2 / $2{,}650$ di form).',
           'Bacaan PK dan JHL dari uji Sondir lapangan.'
         ],
         jawaban: 2,
-        pembahasan: 'Sampel UDS tidak boleh dioven dulu sebelum dibebani; w0 dipakai mengonversi berat basah Wb menjadi Wk, lalu dengan Gs dan luas ring A diperoleh Hs serta e0 = (Ho − Hs)/Hs.'
+        pembahasan: 'Sampel UDS tidak boleh dioven dulu sebelum dibebani; $w_0$ dipakai mengonversi berat basah $W_b$ menjadi $W_k = \\frac{W_b}{1 + w_0/100}$, lalu dengan $G_s$ dan luas ring $A$ diperoleh $H_s$ serta $e_0 = \\frac{H_o - H_s}{H_s}$.'
       },
       {
         id: 'm37_q3',
         tahap: 'tahap5',
         modulId: '3.7',
         kategori: '3. Peta Grafik e-p & Taylor',
-        pertanyaan: 'Apa perbedaan utama fungsi kurva Angka Pori (e vs p) dengan tiga Kurva Akar Waktu Taylor (√t vs arloji R) pada uji Konsolidasi?',
+        pertanyaan: 'Apa perbedaan utama fungsi kurva Angka Pori ($e$ vs $p$) dengan tiga Kurva Akar Waktu Taylor ($\\sqrt{t}$ vs arloji $R$) pada uji Konsolidasi?',
         opsi: [
-          'Kurva Taylor mencari kadar air optimum, sedangkan kurva e-p mencari sudut geser dalam.',
+          'Kurva Taylor mencari kadar air optimum, sedangkan kurva $e$-$p$ mencari sudut geser dalam.',
           'Kurva Taylor memakai sumbu Y untuk tegangan normal dan sumbu X untuk regangan.',
           'Kedua kurva langsung diplot tanpa ada konversi waktu maupun angka pori.',
-          'Kurva e-p menampilkan penurunan total dan Cc tiap tingkat beban, sedangkan Kurva Taylor mencari t90 (garis 1,15×) untuk menghitung koefisien Cv.'
+          'Kurva $e$-$p$ menampilkan penurunan total dan $C_c$ tiap tingkat beban, sedangkan Kurva Taylor mencari $t_{90}$ (garis $1{,}15\\times$) untuk menghitung koefisien $C_v$.'
         ],
         jawaban: 3,
-        pembahasan: 'Dari grafik e vs p kita melihat perilaku pemampatan dan nilai Cc; dari grafik √t (Taylor) dengan sumbu Y arloji R terbalik ke bawah, kita peroleh √t90 -> t90 -> Cv.'
+        pembahasan: 'Dari grafik $e$ vs $p$ kita melihat perilaku pemampatan dan nilai $C_c$; dari grafik $\\sqrt{t}$ (Taylor) dengan sumbu Y arloji $R$ terbalik ke bawah, kita peroleh $\\sqrt{t_{90}} \\rightarrow t_{90} \\rightarrow C_v$.'
       }
     ],
 
@@ -789,30 +789,30 @@
         tahap: 'tahap5',
         modulId: '3.8',
         kategori: '1. Konsep & Rumus UCS',
-        pertanyaan: 'Pada uji Kuat Tekan Bebas / UCS (tanpa pengekangan samping, σ3 = 0), apa hubungan antara kuat tekan bebas qu dengan kuat geser tak terdrainase cu?',
+        pertanyaan: 'Pada uji Kuat Tekan Bebas / UCS (tanpa pengekangan samping, $\\sigma_3 = 0$), apa hubungan antara kuat tekan bebas $q_u$ dengan kuat geser tak terdrainase $c_u$?',
         opsi: [
-          'cu = 2 × qu.',
-          'cu = qu / 2 (separuh dari tegangan puncak qu).',
-          'cu = qu × tan(φ).',
-          'cu = qu / (1 − ε).'
+          '$c_u = 2 \\times q_u$.',
+          '$c_u = \\frac{q_u}{2}$ (separuh dari tegangan puncak $q_u$).',
+          '$c_u = q_u \\cdot \\tan(\\varphi)$.',
+          '$c_u = \\frac{q_u}{1 - \\varepsilon}$.'
         ],
         jawaban: 1,
-        pembahasan: 'Secara geometris pada lingkaran Mohr dengan σ3 = 0 dan asumsi φu = 0 untuk lempung jenuh cepat runtuh, jari-jari lingkarannya persis setengah diameter puncak tekan (cu = qu / 2).'
+        pembahasan: 'Secara geometris pada lingkaran Mohr dengan $\\sigma_3 = 0$ dan asumsi $\\varphi_u = 0$ untuk lempung jenuh cepat runtuh, jari-jari lingkarannya persis setengah diameter puncak tekan ($c_u = \\frac{q_u}{2}$).'
       },
       {
         id: 'm38_q2',
         tahap: 'tahap5',
         modulId: '3.8',
         kategori: '2. Praktik Koreksi Luas',
-        pertanyaan: 'Mengapa perhitungan tegangan aksial UCS memakai luas penampang terkoreksi A_kor = A0 / (1 − ε)?',
+        pertanyaan: 'Mengapa perhitungan tegangan aksial UCS memakai luas penampang terkoreksi $A_{\\text{kor}} = \\frac{A_0}{1 - \\varepsilon}$?',
         opsi: [
           'Karena sebagian air menguap selama penekanan sehingga sampel menyusut kecil.',
           'Karena faktor kalibrasi dial proving ring selalu dikalikan 10.',
           'Karena ketika silinder UDS ditekan memendek, bagian tengahnya menggelembung sehingga luas penampangnya bertambah besar.',
-          'Supaya luas awal dalam mm² langsung berubah menjadi satuan liter.'
+          'Supaya luas awal dalam $\\text{mm}^2$ langsung berubah menjadi satuan liter.'
         ],
         jawaban: 2,
-        pembahasan: 'Dengan volume tanah diasumsikan tetap selama penekanan cepat, berkurangnya tinggi memaksa luas melintangnya melebar sebesar 1/(1−ε), sehingga luas tertekan sebenarnya lebih besar daripada A0.'
+        pembahasan: 'Dengan volume tanah diasumsikan tetap selama penekanan cepat, berkurangnya tinggi memaksa luas melintangnya melebar sebesar $\\frac{1}{1 - \\varepsilon}$, sehingga luas tertekan sebenarnya lebih besar daripada $A_0$.'
       },
       {
         id: 'm38_q3',
@@ -824,10 +824,10 @@
           'Sumbu X = Tegangan normal; Sumbu Y = Kohesi; dibaca saat regangan 0%.',
           'Sumbu X = Waktu (detik); Sumbu Y = Volume air; dibaca pada detik ke-30.',
           'Sumbu X = Penurunan (mm); Sumbu Y = Beban CBR; dibaca pada 2,54 mm.',
-          'Sumbu X = Regangan aksial ε (%); Sumbu Y = Tegangan aksial σ (kg/cm²) hasil hitungan; nilai puncak kurva adalah qu.'
+          'Sumbu X = Regangan aksial $\\varepsilon$ (%); Sumbu Y = Tegangan aksial $\\sigma$ (kg/cm²) hasil hitungan; nilai puncak kurva adalah $q_u$.'
         ],
         jawaban: 3,
-        pembahasan: 'Pembacaan dial penurunan dan dial beban di Form dikonversi menjadi regangan ε (%) dan tegangan σ. Puncak tertinggi kurva tegangan-regangan itulah nilai qu.'
+        pembahasan: 'Pembacaan dial penurunan dan dial beban di Form dikonversi menjadi regangan ($\\varepsilon$) dan tegangan ($\\sigma = \\frac{P}{A_{\\text{kor}}}$). Puncak tertinggi kurva itulah nilai $q_u$.'
       }
     ],
 
@@ -840,42 +840,42 @@
         pertanyaan: 'Dua parameter kuat geser tanah apakah yang dihasilkan dari uji Kuat Geser Langsung (Direct Shear) untuk analisis lereng & fondasi?',
         opsi: [
           'Kadar air optimum (w_opt) dan berat isi kering maksimum.',
-          'Kohesi (c) dan Sudut Geser Dalam (φ).',
+          'Kohesi ($c$) dan Sudut Geser Dalam ($\\varphi$).',
           'Indeks kompresi (Cc) dan angka pori awal (e0).',
           'Perlawanan konus (qc) dan hambatan lekat (JHL).'
         ],
         jawaban: 1,
-        pembahasan: 'Direct Shear memisahkan daya lekat alami antarpartikel (kohesi c) dan gesekan saling mengunci antarbutir akibat beban normal (sudut geser dalam φ).'
+        pembahasan: 'Direct Shear memisahkan daya lekat alami antarpartikel (kohesi $c$) dan gesekan saling mengunci antarbutir akibat beban normal (sudut geser dalam $\\varphi$).'
       },
       {
         id: 'm39_q2',
         tahap: 'tahap5',
         modulId: '3.9',
         kategori: '2. Praktik 3 Benda Uji',
-        pertanyaan: 'Mengapa pada pengujian Direct Shear wajib disiapkan 3 benda uji UDS identik dengan 3 tingkat beban normal (σ) yang berbeda?',
+        pertanyaan: 'Mengapa pada pengujian Direct Shear wajib disiapkan 3 benda uji UDS identik dengan 3 tingkat beban normal ($\\sigma$) yang berbeda?',
         opsi: [
           'Supaya mahasiswa cukup melaporkan rata-rata beban paling ringan saja.',
           'Untuk menggantikan fungsi saringan No. 4, No. 10, dan No. 40.',
           'Karena kotak geser akan patah jika diisi satu benda uji bertekanan kecil.',
-          'Untuk membentuk minimal 3 titik pasangan (σ, τ_maks) guna menarik garis keruntuhan Mohr-Coulomb.'
+          'Untuk membentuk minimal 3 titik pasangan ($\\sigma, \\tau_{\\text{maks}}$) guna menarik garis keruntuhan Mohr-Coulomb.'
         ],
         jawaban: 3,
-        pembahasan: 'Sebuah garis lurus (τ = c + σ tan φ) tidak bisa ditarik hanya dari satu uji geser; dibutuhkan minimal tiga titik tegangan normal yang meningkat agar kemiringan φ dan titik potong c akurat.'
+        pembahasan: 'Sebuah garis lurus ($\\tau = c + \\sigma \\tan\\varphi$) tidak bisa ditarik hanya dari satu uji geser; dibutuhkan minimal tiga titik tegangan normal yang meningkat agar kemiringan $\\varphi$ dan titik potong $c$ akurat.'
       },
       {
         id: 'm39_q3',
         tahap: 'tahap5',
         modulId: '3.9',
         kategori: '3. Peta Grafik Mohr-Coulomb',
-        pertanyaan: 'Pada Grafik Direct Shear (Sumbu X = σ, Sumbu Y = τ_maks dari hitungan BU 1–3), bagaimana membaca nilai c dan φ?',
+        pertanyaan: 'Pada Grafik Direct Shear (Sumbu X = $\\sigma$, Sumbu Y = $\\tau_{\\text{maks}}$ dari hitungan BU 1–3), bagaimana membaca nilai $c$ dan $\\varphi$?',
         opsi: [
-          'Nilai c = titik potong di sumbu X (τ = 0); φ = tinggi kurva maksimum.',
-          'Nilai c = selisih σ3 − σ1; φ = angka pembacaan dial di menit ke-4.',
-          'Titik potong garis regresi pada Sumbu Y (σ = 0) adalah kohesi c, sedangkan sudut kemiringan garis adalah φ.',
-          'Nilai c dan φ dibaca di puncak parabola pada regangan 25%.'
+          'Nilai $c$ = titik potong di sumbu X ($\\tau = 0$); $\\varphi$ = tinggi kurva maksimum.',
+          'Nilai $c$ = selisih $\\sigma_3 - \\sigma_1$; $\\varphi$ = angka pembacaan dial di menit ke-4.',
+          'Titik potong garis regresi pada Sumbu Y ($\\sigma = 0$) adalah kohesi $c$, sedangkan sudut kemiringan garis adalah $\\varphi$.',
+          'Nilai $c$ dan $\\varphi$ dibaca di puncak parabola pada regangan 25%.'
         ],
         jawaban: 2,
-        pembahasan: 'Perpotongan garis envelope keruntuhan terhadap sumbu vertikal Y (saat σ = 0) adalah nilai kohesi c (kg/cm²), sedangkan kemiringannya terhadap garis mendatar memberi sudut geser φ (°).'
+        pembahasan: 'Perpotongan garis envelope keruntuhan terhadap sumbu vertikal Y (saat $\\sigma = 0$) adalah nilai kohesi $c$ (kg/cm²), sedangkan kemiringannya terhadap garis mendatar memberi sudut geser $\\varphi$ ($^\\circ$).'
       }
     ],
 
@@ -888,13 +888,13 @@
         kategori: 'Tujuan & Keunggulan Triaksial',
         pertanyaan: 'Dibandingkan Direct Shear dan UCS, apa keunggulan utama uji Triaksial dalam memodelkan kondisi tanah sebenarnya di dalam bumi?',
         opsi: [
-          'Silinder tanah UDS ditekan dari segala sisi oleh tekanan keliling air (σ3) dan drainase air porinya bisa dikontrol.',
+          'Silinder tanah UDS ditekan dari segala sisi oleh tekanan keliling air ($\\sigma_3$) dan drainase air porinya bisa dikontrol.',
           'Alatnya hanya memerlukan palu 2,5 kg dan tidak membutuhkan benda uji UDS.',
           'Dapat mengukur langsung persentase lolos saringan No. 200 di dalam sel kaca.',
           'Hanya membutuhkan waktu 30 detik memakai tinggi tekan air 70 cm.'
         ],
         jawaban: 0,
-        pembahasan: 'Di dalam tanah asli, elemen tanah mengalami tekanan ke segala arah (σ3) sekaligus perubahan tekanan air pori. Triaksial meniru kondisi ini jauh lebih realistis dibanding bidang geser tetap di kotak geser.'
+        pembahasan: 'Di dalam tanah asli, elemen tanah mengalami tekanan ke segala arah ($\\sigma_3$) sekaligus perubahan tekanan air pori. Triaksial meniru kondisi ini jauh lebih realistis dibanding bidang geser tetap di kotak geser.'
       },
       {
         id: 'm310_q2',
@@ -919,37 +919,37 @@
         tahap: 'tahap5',
         modulId: '3.11',
         kategori: '1. Kegunaan Permeabilitas',
-        pertanyaan: 'Koefisien permeabilitas (k) yang dihasilkan dari Hukum Darcy digunakan di teknik sipil terutama untuk...',
+        pertanyaan: 'Koefisien permeabilitas ($k$) yang dihasilkan dari Hukum Darcy digunakan di teknik sipil terutama untuk...',
         opsi: [
           'Menghitung besarnya batas cair tanah pada 25 kali ketukan.',
-          'Menentukan jumlah pukulan palu 63,5 kg pada lubang bor.',
+          'Menentukan jumlah pukulan palu $63{,}5\\text{ kg}$ pada lubang bor.',
           'Merencanakan pengeringan galian (dewatering), analisis rembesan & bahaya piping di bawah bendungan, serta drainase.',
-          'Menentukan perbandingan beban CBR pada penetrasi 2,54 mm.'
+          'Menentukan perbandingan beban CBR pada penetrasi $2{,}54\\text{ mm}$.'
         ],
         jawaban: 2,
-        pembahasan: 'Permeabilitas (k) menunjukkan seberapa mudah atau cepat air mengalir melewati pori tanah—sangat vital untuk menghitung debit rembesan di bawah tanggul/bendungan dan merancang pompa galian.'
+        pembahasan: 'Permeabilitas ($k$) menunjukkan seberapa mudah atau cepat air mengalir melewati pori tanah—sangat vital untuk menghitung debit rembesan di bawah tanggul/bendungan dan merancang pompa galian.'
       },
       {
         id: 'm3_11_q2',
         tahap: 'tahap5',
         modulId: '3.11',
         kategori: '2. Constant Head vs Falling Head',
-        pertanyaan: 'Mengapa Form UNJA memakai metode Constant Head (tinggi tekan h = 70 cm tetap, t = 30 dtk) ketimbang Falling Head pada sampel kita?',
+        pertanyaan: 'Mengapa Form UNJA memakai metode Constant Head (tinggi tekan $h = 70\\text{ cm}$ tetap, $t = 30\\text{ dtk}$) ketimbang Falling Head pada sampel kita?',
         opsi: [
           'Karena Constant Head khusus dipakai untuk lempung kedap yang airnya menetes berhari-hari.',
           'Karena sampel pasir halus / pasir berlanau (SC / A-2-4) mengalirkan air cukup lancar untuk ditampung gelas ukur pada tinggi tekan konstan.',
           'Karena air raksa tidak dapat mengalir melalui batu pori silinder.',
-          'Supaya luas penampang silinder tidak perlu dihitung dari diameter D.'
+          'Supaya luas penampang silinder tidak perlu dihitung dari diameter $D$.'
         ],
         jawaban: 1,
-        pembahasan: 'Constant Head cocok untuk tanah berpasir atau pasir berlanau berkecepatan rembesan sedang agar volume air V mudah tertampung cepat. Falling Head disiapkan khusus untuk tanah lempung sangat kedap.'
+        pembahasan: 'Constant Head cocok untuk tanah berpasir atau pasir berlanau berkecepatan rembesan sedang agar volume air $V$ mudah tertampung cepat. Falling Head disiapkan khusus untuk tanah lempung sangat kedap.'
       },
       {
         id: 'm3_11_q3',
         tahap: 'tahap5',
         modulId: '3.11',
         kategori: '3. Titik Rawan Salah Lab',
-        pertanyaan: 'Pada pengujian permeabilitas Constant Head (k = Q·L / (A·h)), kecerobohan apa yang membuat nilai k terbaca terlalu besar secara palsu?',
+        pertanyaan: 'Pada pengujian permeabilitas Constant Head ($k = \\frac{Q \\cdot L}{A \\cdot h}$), kecerobohan apa yang membuat nilai $k$ terbaca terlalu besar secara palsu?',
         opsi: [
           'Adanya rongga bocor di pinggir dinding silinder sehingga air langsung lolos menyamping tanpa menembus pori tanah.',
           'Menutup celah dinding silinder rapat sempurna dengan lem kayu / seal.',
@@ -957,7 +957,7 @@
           'Memakai air suling bertemperatur ruangan 27,5 °C.'
         ],
         jawaban: 0,
-        pembahasan: 'Bila terdapat celah di tepi dinding permeameter, air mencari jalur paling mudah lewat pinggir silinder. Debit Q tampak besar dan nilai k terhitung melonjak keliru.'
+        pembahasan: 'Bila terdapat celah di tepi dinding permeameter, air mencari jalur paling mudah lewat pinggir silinder. Debit $Q = \\frac{V}{t}$ tampak besar dan nilai $k = \\frac{Q \\cdot L}{A \\cdot h}$ terhitung melonjak keliru.'
       }
     ]
   };
