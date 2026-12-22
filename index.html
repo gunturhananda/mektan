@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="site-closed">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -259,6 +259,614 @@
       align-items: baseline;
     }
     .eq-pairs-3 > span { white-space: nowrap; }
+  </style>
+  <!-- Fonts untuk tampilan penutupan -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script id="siteClosedFlag">
+    // =========================================================================
+    // MODE PENUTUPAN TAMPILAN — Seluruh kode aplikasi TIDAK dihapus!
+    // Untuk membuka kembali website kapan saja: ubah nilai di bawah menjadi false
+    // atau hapus class "site-closed" pada tag <html>.
+    // =========================================================================
+    window.SITE_CLOSED = true;
+    if (!window.SITE_CLOSED) {
+      document.documentElement.classList.remove('site-closed');
+    } else {
+      document.title = 'Terima Kasih — Praktikum Mekanika Tanah Selesai | Kelompok 7 UNJA';
+    }
+  </script>
+  <style id="siteClosedStyles">
+    /* Non-destructive visual close: hides app shell without deleting any code */
+    html.site-closed {
+      background: #060913 !important;
+      color-scheme: dark;
+    }
+    html.site-closed body {
+      margin: 0 !important;
+      padding: 0 !important;
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
+      background: #060913 !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+    }
+    html.site-closed body > *:not(#siteClosedOverlay) {
+      display: none !important;
+    }
+    #siteClosedOverlay {
+      display: none;
+    }
+    html.site-closed #siteClosedOverlay {
+      --sc-accent: #e11d48;
+      --sc-accent-rgb: 225, 29, 72;
+      --sc-accent-deep-rgb: 159, 18, 57;
+      --sc-gold: #f5c469;
+      --sc-gold-rgb: 245, 196, 105;
+      --sc-ink: #f8fafc;
+      --sc-muted: #cbd5e1;
+      --sc-dim: #94a3b8;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 18px 16px 18px;
+      box-sizing: border-box;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--sc-ink);
+      background:
+        radial-gradient(ellipse 80% 55% at 18% 8%, rgba(var(--sc-accent-rgb), 0.24), transparent 62%),
+        radial-gradient(ellipse 70% 50% at 86% 18%, rgba(var(--sc-gold-rgb), 0.14), transparent 58%),
+        radial-gradient(ellipse 75% 55% at 50% 100%, rgba(var(--sc-accent-deep-rgb), 0.22), transparent 65%),
+        linear-gradient(160deg, #070b15 0%, #0b1120 48%, #070a14 100%);
+    }
+    /* Subtle millimeter-block engineering grid */
+    #siteClosedOverlay .sc-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, #000 35%, transparent 100%);
+    }
+    /* Subtle repeating diagonal "BY GUNTUR" watermark */
+    #siteClosedOverlay .sc-wm-bg {
+      position: fixed;
+      inset: -40px;
+      pointer-events: none;
+      z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='160' viewBox='0 0 260 160'%3E%3Ctext x='18' y='96' transform='rotate(-22 130 80)' font-family='Inter,Arial,sans-serif' font-size='14' font-weight='700' letter-spacing='0.22em' fill='%23f5c469' fill-opacity='0.075'%3EBY%20GUNTUR%3C/text%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 260px 160px;
+    }
+    /* Soft drifting ambient glows */
+    #siteClosedOverlay .sc-orb {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(76px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+      animation: scFloat 16s ease-in-out infinite alternate;
+    }
+    #siteClosedOverlay .sc-orb-1 {
+      width: 360px;
+      height: 360px;
+      top: -90px;
+      left: -80px;
+      background: rgba(var(--sc-accent-rgb), 0.34);
+    }
+    #siteClosedOverlay .sc-orb-2 {
+      width: 300px;
+      height: 300px;
+      bottom: -80px;
+      right: -70px;
+      background: rgba(var(--sc-gold-rgb), 0.24);
+      animation-duration: 20s;
+      animation-delay: -6s;
+    }
+    #siteClosedOverlay .sc-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 820px;
+      min-width: 0;
+      box-sizing: border-box;
+      border-radius: 26px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.80) 0%, rgba(10, 15, 29, 0.90) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow:
+        0 32px 90px -20px rgba(0, 0, 0, 0.78),
+        0 0 0 1px rgba(var(--sc-gold-rgb), 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      animation: scReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    /* Fine gold shimmer top rule */
+    #siteClosedOverlay .sc-card::before {
+      content: "";
+      display: block;
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(var(--sc-accent-rgb), 0.95) 24%,
+        rgba(var(--sc-gold-rgb), 0.98) 50%,
+        rgba(var(--sc-accent-rgb), 0.95) 76%,
+        transparent 100%);
+    }
+    #siteClosedOverlay .sc-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 22px 11px;
+    }
+    #siteClosedOverlay .sc-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    #siteClosedOverlay .sc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    #siteClosedOverlay .sc-pill-status {
+      color: #fde68a;
+      background: rgba(var(--sc-gold-rgb), 0.11);
+      border: 1px solid rgba(var(--sc-gold-rgb), 0.34);
+    }
+    #siteClosedOverlay .sc-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #f5c469;
+      box-shadow: 0 0 0 0 rgba(245, 196, 105, 0.7);
+      animation: scPulse 2.4s ease-out infinite;
+    }
+    #siteClosedOverlay .sc-pill-group {
+      color: #f8fafc;
+      background: rgba(var(--sc-accent-rgb), 0.22);
+      border: 1px solid rgba(var(--sc-accent-rgb), 0.48);
+    }
+    #siteClosedOverlay .sc-wm-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: rgba(245, 196, 105, 0.94);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(var(--sc-gold-rgb), 0.24);
+      white-space: nowrap;
+    }
+    /* Banner Photo Frame — exact 1000:360 aspect ratio so NO faces are cropped */
+    #siteClosedOverlay .sc-banner-wrap {
+      padding: 0 22px;
+    }
+    #siteClosedOverlay .sc-banner-frame {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 18px 44px -18px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(var(--sc-gold-rgb), 0.14);
+    }
+    #siteClosedOverlay .sc-banner-frame img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1000 / 360;
+      height: auto;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #siteClosedOverlay .sc-banner-frame:hover img {
+      transform: scale(1.022);
+    }
+    #siteClosedOverlay .sc-banner-caption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 14px;
+      padding: 7px 14px;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.96) 0%, rgba(19, 28, 49, 0.96) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11.5px;
+      color: var(--sc-muted);
+    }
+    #siteClosedOverlay .sc-banner-caption strong {
+      color: #f8fafc;
+      font-weight: 600;
+    }
+    #siteClosedOverlay .sc-banner-caption span:last-child {
+      color: var(--sc-dim);
+      font-size: 11px;
+    }
+    /* Main Tribute Content */
+    #siteClosedOverlay .sc-body {
+      padding: 17px 26px 15px;
+      text-align: center;
+    }
+    #siteClosedOverlay .sc-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--sc-dim);
+      margin-bottom: 7px;
+    }
+    #siteClosedOverlay .sc-eyebrow::before,
+    #siteClosedOverlay .sc-eyebrow::after {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(var(--sc-gold-rgb), 0.65));
+    }
+    #siteClosedOverlay .sc-eyebrow::after {
+      background: linear-gradient(270deg, transparent, rgba(var(--sc-gold-rgb), 0.65));
+    }
+    #siteClosedOverlay .sc-title {
+      margin: 0;
+      line-height: 1.16;
+      letter-spacing: -0.02em;
+    }
+    #siteClosedOverlay .sc-title-script {
+      display: block;
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(1.85rem, 4.1vw, 2.55rem);
+      background: linear-gradient(125deg, #fff7e0 0%, #f5c469 48%, #e5a94e 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      padding-bottom: 2px;
+    }
+    #siteClosedOverlay .sc-title-main {
+      display: block;
+      margin-top: 2px;
+      font-size: clamp(1.12rem, 2.2vw, 1.42rem);
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.015em;
+    }
+    #siteClosedOverlay .sc-lead {
+      max-width: 650px;
+      margin: 8px auto 0;
+      font-size: 13.5px;
+      line-height: 1.56;
+      color: var(--sc-muted);
+    }
+    /* Special Asdos Appreciation Card */
+    #siteClosedOverlay .sc-asdos-card {
+      position: relative;
+      max-width: 720px;
+      margin: 15px auto 0;
+      padding: 15px 22px 14px;
+      border-radius: 18px;
+      background:
+        radial-gradient(ellipse 90% 90% at 50% 0%, rgba(var(--sc-gold-rgb), 0.11), transparent 70%),
+        rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(var(--sc-gold-rgb), 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    #siteClosedOverlay .sc-asdos-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--sc-gold);
+      margin-bottom: 10px;
+    }
+    #siteClosedOverlay .sc-asdos-names {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    #siteClosedOverlay .sc-asdos-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 162px;
+      padding: 8px 20px;
+      border-radius: 13px;
+      background: linear-gradient(180deg, rgba(var(--sc-accent-rgb), 0.22) 0%, rgba(15, 23, 42, 0.76) 100%);
+      border: 1px solid rgba(var(--sc-gold-rgb), 0.36);
+      box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.65);
+    }
+    #siteClosedOverlay .sc-asdos-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.22;
+    }
+    #siteClosedOverlay .sc-asdos-role {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #fde68a;
+      opacity: 0.88;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+    #siteClosedOverlay .sc-asdos-amp {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 24px;
+      color: rgba(var(--sc-gold-rgb), 0.85);
+      user-select: none;
+    }
+    #siteClosedOverlay .sc-asdos-msg {
+      margin: 0 auto;
+      max-width: 650px;
+      font-size: 13px;
+      line-height: 1.56;
+      color: #e2e8f0;
+    }
+    /* Compact Milestone Chips */
+    #siteClosedOverlay .sc-milestones {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 13px auto 0;
+      max-width: 660px;
+    }
+    #siteClosedOverlay .sc-stat {
+      flex: 1 1 140px;
+      max-width: 210px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    #siteClosedOverlay .sc-stat-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+    }
+    #siteClosedOverlay .sc-stat-key {
+      font-size: 10.5px;
+      color: var(--sc-dim);
+      margin-top: 1px;
+    }
+    /* Footer Signature & Watermark Plate */
+    #siteClosedOverlay .sc-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      padding: 12px 22px;
+      background: rgba(6, 9, 19, 0.62);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    #siteClosedOverlay .sc-foot-left {
+      text-align: left;
+      font-size: 12px;
+      color: var(--sc-dim);
+      line-height: 1.45;
+    }
+    #siteClosedOverlay .sc-foot-left strong {
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+    #siteClosedOverlay .sc-signature {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: linear-gradient(120deg, rgba(var(--sc-gold-rgb), 0.14), rgba(var(--sc-accent-rgb), 0.14));
+      border: 1px solid rgba(var(--sc-gold-rgb), 0.42);
+      overflow: hidden;
+      box-shadow: 0 8px 22px -12px rgba(var(--sc-gold-rgb), 0.45);
+    }
+    #siteClosedOverlay .sc-signature::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.22) 50%, transparent 75%);
+      transform: translateX(-120%);
+      animation: scSheen 6.5s ease-in-out infinite;
+    }
+    #siteClosedOverlay .sc-sig-star {
+      color: var(--sc-gold);
+      font-size: 13px;
+      line-height: 1;
+    }
+    #siteClosedOverlay .sc-sig-text {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.15;
+    }
+    #siteClosedOverlay .sc-sig-main {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #fff7e0;
+    }
+    #siteClosedOverlay .sc-sig-sub {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: rgba(245, 196, 105, 0.78);
+    }
+    /* Delicate bottom floating note outside card */
+    #siteClosedOverlay .sc-outside-wm {
+      position: relative;
+      z-index: 2;
+      margin-top: 10px;
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(148, 163, 184, 0.58);
+      text-align: center;
+    }
+    #siteClosedOverlay .sc-outside-wm strong {
+      color: rgba(245, 196, 105, 0.78);
+      font-weight: 700;
+    }
+    @keyframes scReveal {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes scFloat {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(26px, 18px, 0) scale(1.06); }
+    }
+    @keyframes scPulse {
+      0% { box-shadow: 0 0 0 0 rgba(245, 196, 105, 0.65); }
+      70% { box-shadow: 0 0 0 9px rgba(245, 196, 105, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 196, 105, 0); }
+    }
+    @keyframes scSheen {
+      0%, 62% { transform: translateX(-120%); }
+      88%, 100% { transform: translateX(130%); }
+    }
+    @media (max-width: 640px) {
+      html.site-closed #siteClosedOverlay {
+        padding: 16px 12px 24px;
+      }
+      #siteClosedOverlay .sc-card {
+        border-radius: 22px;
+      }
+      #siteClosedOverlay .sc-topbar {
+        padding: 14px 16px 12px;
+      }
+      #siteClosedOverlay .sc-banner-wrap {
+        padding: 0 12px;
+      }
+      #siteClosedOverlay .sc-banner-frame {
+        border-radius: 14px;
+      }
+      #siteClosedOverlay .sc-banner-caption {
+        padding: 8px 12px;
+        font-size: 10.5px;
+      }
+      #siteClosedOverlay .sc-body {
+        padding: 22px 16px 20px;
+      }
+      #siteClosedOverlay .sc-lead {
+        font-size: 13.5px;
+      }
+      #siteClosedOverlay .sc-asdos-card {
+        padding: 18px 16px;
+        margin-top: 20px;
+        border-radius: 16px;
+      }
+      #siteClosedOverlay .sc-asdos-chip {
+        min-width: 126px;
+        padding: 9px 14px;
+      }
+      #siteClosedOverlay .sc-asdos-name {
+        font-size: 16.5px;
+      }
+      #siteClosedOverlay .sc-asdos-amp {
+        font-size: 18px;
+      }
+      #siteClosedOverlay .sc-asdos-msg {
+        font-size: 13px;
+      }
+      #siteClosedOverlay .sc-stat {
+        flex: 1 1 92px;
+        padding: 9px 8px;
+      }
+      #siteClosedOverlay .sc-stat-val {
+        font-size: 13.5px;
+      }
+      #siteClosedOverlay .sc-stat-key {
+        font-size: 10px;
+      }
+      #siteClosedOverlay .sc-footer {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 14px 16px;
+      }
+      #siteClosedOverlay .sc-foot-left {
+        text-align: center;
+      }
+    }
+    @media (max-width: 480px) {
+      #siteClosedOverlay .sc-pill {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.25;
+      }
+      #siteClosedOverlay .sc-eyebrow {
+        font-size: 9.5px;
+        letter-spacing: 0.1em;
+        gap: 7px;
+      }
+      #siteClosedOverlay .sc-eyebrow::before,
+      #siteClosedOverlay .sc-eyebrow::after {
+        width: 14px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #siteClosedOverlay .sc-card,
+      #siteClosedOverlay .sc-orb,
+      #siteClosedOverlay .sc-dot,
+      #siteClosedOverlay .sc-signature::after {
+        animation: none !important;
+      }
+    }
+    @media print {
+      html.site-closed body > *:not(#siteClosedOverlay) {
+        display: none !important;
+      }
+      html.site-closed #siteClosedOverlay {
+        display: flex !important;
+        min-height: auto !important;
+        padding: 16px !important;
+      }
+      #siteClosedOverlay .sc-orb,
+      #siteClosedOverlay .sc-grid,
+      #siteClosedOverlay .sc-wm-bg {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
@@ -4779,5 +5387,111 @@ renderAll();
   </div>
 </div>
 <div id="printReportContainer" aria-hidden="true"></div>
+  <!-- Layar Penutupan Tampilan (Non-Destructive: Kode Aplikasi Tetap Utuh) -->
+  <section id="siteClosedOverlay" aria-label="Pengumuman Penutupan Praktikum Mekanika Tanah">
+    <div class="sc-grid" aria-hidden="true"></div>
+    <div class="sc-wm-bg" aria-hidden="true"></div>
+    <div class="sc-orb sc-orb-1" aria-hidden="true"></div>
+    <div class="sc-orb sc-orb-2" aria-hidden="true"></div>
+
+    <div class="sc-card">
+      <div class="sc-topbar">
+        <div class="sc-badges">
+          <span class="sc-pill sc-pill-status">
+            <span class="sc-dot" aria-hidden="true"></span>
+            Praktikum Selesai
+          </span>
+          <span class="sc-pill sc-pill-group">Kelompok 7 • Teknik Sipil UNJA</span>
+        </div>
+        <span class="sc-wm-top" aria-label="Watermark by Guntur">
+          <span aria-hidden="true">&#10022;</span>
+          by Guntur
+        </span>
+      </div>
+
+      <div class="sc-banner-wrap">
+        <figure class="sc-banner-frame" style="margin:0;">
+          <img id="scBannerImg" src="" alt="Foto Bersama Kelompok 7 dan Asdos Praktikum Mekanika Tanah UNJA" />
+          <figcaption class="sc-banner-caption">
+            <span><strong>Foto Banner Kelompok 7 bersama Asdos</strong></span>
+            <span>Laboratorium Geoteknik • Universitas Jambi</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="sc-body">
+        <div class="sc-eyebrow">Praktikum Mekanika Tanah &bull; Universitas Jambi</div>
+        <h1 class="sc-title">
+          <span class="sc-title-script">Terima Kasih</span>
+          <span class="sc-title-main">Praktikum Mekanika Tanah Telah Selesai</span>
+        </h1>
+        <p class="sc-lead">
+          Seluruh rangkaian kegiatan lapangan, pengujian laboratorium, pengolahan data, hingga penyusunan laporan telah resmi berakhir. Website ini kini <strong>ditutup secara tampilan</strong> sebagai penanda selesainya praktikum &mdash; seluruh kode dan arsip perhitungan tetap tersimpan utuh.
+        </p>
+
+        <div class="sc-asdos-card">
+          <div class="sc-asdos-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z"></path>
+            </svg>
+            Ucapan Terima Kasih Khusus Kepada
+          </div>
+          <div class="sc-asdos-names">
+            <div class="sc-asdos-chip">
+              <span class="sc-asdos-name">Asdos Aril</span>
+              <span class="sc-asdos-role">Asisten Dosen Praktikum</span>
+            </div>
+            <span class="sc-asdos-amp" aria-hidden="true">&amp;</span>
+            <div class="sc-asdos-chip">
+              <span class="sc-asdos-name">Asdos Depsa</span>
+              <span class="sc-asdos-role">Asisten Dosen Praktikum</span>
+            </div>
+          </div>
+          <p class="sc-asdos-msg">
+            Terima kasih yang sebesar-besarnya atas segala bimbingan, arahan, ilmu, waktu, dan kesabarannya selama mendampingi kami dari awal hingga berakhirnya Praktikum Mekanika Tanah. Semoga kebaikan, kesehatan, kelancaran studi, dan kesuksesan selalu menyertai.
+          </p>
+        </div>
+
+        <div class="sc-milestones" aria-label="Ringkasan Perjalanan Praktikum">
+          <div class="sc-stat">
+            <div class="sc-stat-val">13 Pengujian</div>
+            <div class="sc-stat-key">Lapangan &amp; Laboratorium</div>
+          </div>
+          <div class="sc-stat">
+            <div class="sc-stat-val">BAB II &ndash; III</div>
+            <div class="sc-stat-key">Rangkaian Lengkap</div>
+          </div>
+          <div class="sc-stat">
+            <div class="sc-stat-val">Arsip Utuh</div>
+            <div class="sc-stat-key">Kode Tidak Dihapus</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="sc-footer">
+        <div class="sc-foot-left">
+          <div><strong>Kelompok 7 • Praktikum Mekanika Tanah</strong></div>
+          <div>Program Studi Teknik Sipil &bull; Fakultas Sains dan Teknologi &bull; UNJA</div>
+        </div>
+        <div class="sc-signature" aria-label="Watermark dibuat oleh Guntur">
+          <span class="sc-sig-star" aria-hidden="true">&#10022;</span>
+          <span class="sc-sig-text">
+            <span class="sc-sig-main">by Guntur</span>
+            <span class="sc-sig-sub">gunturhananda</span>
+          </span>
+        </div>
+      </footer>
+    </div>
+  </section>
+  <script id="siteClosedInit">
+    (function () {
+      if (!window.SITE_CLOSED) return;
+      var target = document.getElementById('scBannerImg');
+      var source = document.querySelector('img[alt*="Foto Kelompok 7"]');
+      if (target && source && source.getAttribute('src')) {
+        target.setAttribute('src', source.getAttribute('src'));
+      }
+    })();
+  </script>
 </body>
 </html>
