@@ -260,10 +260,10 @@
     }
     .eq-pairs-3 > span { white-space: nowrap; }
   </style>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script id="siteClosedFlag">
     // Penutupan tampilan saja — kode aplikasi asli tidak dihapus.
-    // Untuk membuka kembali website, ubah true menjadi false atau hapus class "site-closed" di <html>.
+    // Untuk membuka kembali website, ubah true menjadi false atau hapus class "site-closed" pada <html>.
     window.SITE_CLOSED = true;
     if (!window.SITE_CLOSED) {
       document.documentElement.classList.remove('site-closed');
@@ -273,15 +273,23 @@
   </script>
   <style id="siteClosedStyles">
     html.site-closed {
-      --sc-bg: #f5f6f7;
-      --sc-surface: #ffffff;
-      --sc-ink: #111827;
-      --sc-body: #374151;
-      --sc-muted: #6b7280;
-      --sc-line: #e5e7eb;
-      --sc-accent: #881337;
+      --sc-desk: #eeefe9;
+      --sc-grid-minor: rgba(30, 58, 47, 0.045);
+      --sc-grid-major: rgba(30, 58, 47, 0.09);
+      --sc-paper: #ffffff;
+      --sc-soft: #f5f5f2;
+      --sc-ink: #17191c;
+      --sc-body: #3c4047;
+      --sc-muted: #646a73;
+      --sc-line: #dfe1da;
+      --sc-accent: #8c1d2c;
+      --sc-accent-hover: #701622;
+      --sc-accent-soft: rgba(140, 29, 44, 0.08);
+      --sc-accent-ink: #ffffff;
+      --sc-gold: #b58428;
       --sc-font: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-      background: var(--sc-bg) !important;
+      --sc-sign: 'Caveat', Georgia, cursive;
+      background-color: var(--sc-desk) !important;
       color-scheme: light;
       overflow-x: clip !important;
     }
@@ -290,7 +298,7 @@
       padding: 0 !important;
       min-height: 100vh !important;
       min-height: 100dvh !important;
-      background: var(--sc-bg) !important;
+      background-color: var(--sc-desk) !important;
       overflow-x: clip !important;
       overflow-y: auto !important;
     }
@@ -301,172 +309,687 @@
       display: none;
     }
     html.site-closed #siteClosedOverlay {
+      position: relative;
       display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
       min-height: 100vh;
       min-height: 100dvh;
-      padding: 28px 20px;
-      box-sizing: border-box;
-      background: var(--sc-bg);
-      color: var(--sc-ink);
       font-family: var(--sc-font);
+      color: var(--sc-ink);
+      background-color: var(--sc-desk);
+      background-image:
+        linear-gradient(to right, var(--sc-grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--sc-grid-major) 1px, transparent 1px),
+        linear-gradient(to right, var(--sc-grid-minor) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--sc-grid-minor) 1px, transparent 1px);
+      background-size: 96px 96px, 96px 96px, 16px 16px, 16px 16px;
       -webkit-font-smoothing: antialiased;
     }
-    #siteClosedOverlay .sc-page {
-      width: 100%;
-      max-width: 920px;
+    #siteClosedOverlay *,
+    #siteClosedOverlay *::before,
+    #siteClosedOverlay *::after {
       box-sizing: border-box;
-      background: var(--sc-surface);
-      border: 1px solid var(--sc-line);
-      border-top: 3px solid var(--sc-accent);
-      padding: 22px 28px 20px;
     }
-    #siteClosedOverlay .sc-top {
+    #siteClosedOverlay ::selection {
+      background: var(--sc-accent-soft);
+      color: var(--sc-ink);
+    }
+    #scConfettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+    /* Slim desk top bar */
+    #siteClosedOverlay .sc-bar {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 20px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+    #siteClosedOverlay .sc-brand {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
-      justify-content: space-between;
-      gap: 4px 16px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--sc-line);
+      gap: 4px 10px;
       font-size: 13.5px;
       color: var(--sc-muted);
     }
-    #siteClosedOverlay .sc-top strong {
-      font-weight: 600;
+    #siteClosedOverlay .sc-brand strong {
+      font-weight: 700;
       color: var(--sc-ink);
     }
-    #siteClosedOverlay .sc-status {
-      color: var(--sc-accent);
-      font-weight: 500;
+    #siteClosedOverlay .sc-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    #siteClosedOverlay .sc-figure {
-      margin: 20px 0 0;
+    #siteClosedOverlay .sc-btn-sm {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--sc-line);
+      background: var(--sc-paper);
+      color: var(--sc-ink);
+      font-family: var(--sc-font);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(23, 25, 28, 0.05);
+      transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
     }
-    #siteClosedOverlay .sc-photo {
+    #siteClosedOverlay .sc-btn-sm:hover {
+      background: var(--sc-soft);
+      border-color: #c8cbc2;
+    }
+    #siteClosedOverlay .sc-btn-sm:active {
+      transform: translateY(1px);
+    }
+    #siteClosedOverlay .sc-btn-sm:focus-visible,
+    #siteClosedOverlay .sc-btn-primary:focus-visible,
+    #siteClosedOverlay .sc-seg button:focus-visible,
+    #siteClosedOverlay .sc-tab:focus-visible,
+    #siteClosedOverlay .sc-check-item:focus-visible,
+    #siteClosedOverlay .sc-chip:focus-visible,
+    #siteClosedOverlay .sc-lb-close:focus-visible {
+      outline: 2px solid var(--sc-accent);
+      outline-offset: 2px;
+    }
+    /* Main desk canvas */
+    #siteClosedOverlay .sc-main {
+      position: relative;
+      z-index: 5;
+      flex: 1 0 auto;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 4px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: center;
+    }
+    /* 1. Physical Matte Photo Print with interactive 3D cursor tilt & light sheen */
+    #siteClosedOverlay .sc-print-stage {
+      perspective: 1200px;
+    }
+    #siteClosedOverlay .sc-print {
+      position: relative;
+      background: var(--sc-paper);
+      border: 1px solid #d7d9d1;
+      border-radius: 4px;
+      padding: 12px 12px 14px;
+      box-shadow:
+        0 2px 4px rgba(23, 25, 28, 0.05),
+        0 18px 40px -24px rgba(23, 25, 28, 0.24);
+      transform-style: preserve-3d;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+      will-change: transform;
+    }
+    #siteClosedOverlay .sc-photo-box {
+      position: relative;
+      overflow: hidden;
+      background: #e2e4dd;
+      border-radius: 2px;
+      cursor: zoom-in;
+    }
+    #siteClosedOverlay .sc-photo-box img {
       display: block;
       width: 100%;
       aspect-ratio: 1000 / 360;
       height: auto;
       object-fit: cover;
       object-position: center;
-      background: var(--sc-line);
+      transition: filter 260ms ease, transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #siteClosedOverlay .sc-photo-box:hover img {
+      transform: scale(1.014);
+    }
+    #siteClosedOverlay .sc-photo-box.is-vintage img {
+      filter: sepia(0.28) contrast(1.04) saturate(0.86) brightness(0.99);
+    }
+    #siteClosedOverlay .sc-photo-box.is-mono img {
+      filter: grayscale(1) contrast(1.08) brightness(0.99);
+    }
+    #siteClosedOverlay .sc-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.28), transparent 62%);
+      transition: opacity 220ms ease;
+    }
+    #siteClosedOverlay .sc-print:hover .sc-sheen {
+      opacity: 1;
+    }
+    #siteClosedOverlay .sc-print-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 12px 4px 0;
+    }
+    #siteClosedOverlay .sc-print-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      min-width: 0;
     }
     #siteClosedOverlay .sc-caption {
-      margin-top: 9px;
       font-size: 12.5px;
       color: var(--sc-muted);
-      line-height: 1.5;
+      line-height: 1.4;
     }
-    #siteClosedOverlay .sc-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-      gap: 24px 44px;
-      margin-top: 26px;
-      padding-bottom: 24px;
+    #siteClosedOverlay .sc-seg {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 6px;
+      background: var(--sc-soft);
+      border: 1px solid var(--sc-line);
+    }
+    #siteClosedOverlay .sc-seg button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--sc-muted);
+      font-family: var(--sc-font);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    #siteClosedOverlay .sc-seg button:hover {
+      color: var(--sc-ink);
+    }
+    #siteClosedOverlay .sc-seg button[aria-pressed="true"] {
+      background: var(--sc-paper);
+      color: var(--sc-ink);
+      box-shadow: 0 1px 2px rgba(23, 25, 28, 0.08);
+    }
+    #siteClosedOverlay .sc-print-sign {
+      font-family: var(--sc-sign);
+      font-size: 23px;
+      font-weight: 600;
+      line-height: 0.9;
+      color: var(--sc-accent);
+      transform: rotate(-2deg);
+      user-select: none;
+      padding-right: 4px;
+    }
+    /* 2. Interactive Keepsake Sheet (Tabs + Stamp + Checklist + WA Copy) */
+    #siteClosedOverlay .sc-sheet {
+      position: relative;
+      background: var(--sc-paper);
+      border: 1px solid #d7d9d1;
+      border-top: 3px solid var(--sc-accent);
+      border-radius: 4px;
+      box-shadow:
+        0 2px 4px rgba(23, 25, 28, 0.04),
+        0 14px 32px -22px rgba(23, 25, 28, 0.18);
+      overflow: hidden;
+    }
+    #siteClosedOverlay .sc-tabs {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
       border-bottom: 1px solid var(--sc-line);
-      align-items: start;
+      background: var(--sc-soft);
+      padding: 0 12px;
+      gap: 4px;
+    }
+    #siteClosedOverlay .sc-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    #siteClosedOverlay .sc-tab {
+      appearance: none;
+      position: relative;
+      border: 0;
+      background: transparent;
+      color: var(--sc-muted);
+      font-family: var(--sc-font);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 12px 14px;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 140ms ease;
+    }
+    #siteClosedOverlay .sc-tab:hover {
+      color: var(--sc-ink);
+    }
+    #siteClosedOverlay .sc-tab[aria-selected="true"] {
+      color: var(--sc-accent);
+      background: var(--sc-paper);
+      box-shadow: inset 0 -2px 0 var(--sc-accent);
+    }
+    #siteClosedOverlay .sc-panel {
+      display: none;
+      padding: 22px 26px 24px;
+    }
+    #siteClosedOverlay .sc-panel.is-active {
+      display: block;
+    }
+    /* Tab 1: Thank You + Interactive Stamp */
+    #siteClosedOverlay .sc-thanks-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 186px;
+      gap: 20px 30px;
+      align-items: center;
     }
     #siteClosedOverlay .sc-heading {
-      margin: 0 0 12px;
-      font-size: clamp(1.55rem, 2.8vw, 2.05rem);
-      font-weight: 700;
+      margin: 0 0 10px;
+      font-size: clamp(1.4rem, 2.5vw, 1.85rem);
+      font-weight: 800;
       line-height: 1.2;
       letter-spacing: -0.025em;
       color: var(--sc-ink);
       overflow-wrap: break-word;
       min-width: 0;
     }
-    #siteClosedOverlay .sc-text {
+    #siteClosedOverlay .sc-copy {
       margin: 0;
-      font-size: 15px;
+      font-size: 14.5px;
       line-height: 1.65;
       color: var(--sc-body);
-      max-width: 52ch;
+      max-width: 64ch;
     }
-    #siteClosedOverlay .sc-note {
-      padding-left: 20px;
-      border-left: 2px solid var(--sc-line);
-      font-size: 14px;
-      line-height: 1.65;
+    #siteClosedOverlay .sc-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 16px;
+      margin-top: 18px;
+    }
+    #siteClosedOverlay .sc-btn-primary {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: 1px solid var(--sc-accent);
+      background: var(--sc-accent);
+      color: var(--sc-accent-ink);
+      font-family: var(--sc-font);
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(23, 25, 28, 0.14);
+      transition: background-color 140ms ease, transform 120ms ease, box-shadow 140ms ease;
+    }
+    #siteClosedOverlay .sc-btn-primary:hover {
+      background: var(--sc-accent-hover);
+      box-shadow: 0 4px 10px rgba(23, 25, 28, 0.18);
+    }
+    #siteClosedOverlay .sc-btn-primary:active {
+      transform: scale(0.97) translateY(1px);
+    }
+    #siteClosedOverlay .sc-count-note {
+      font-size: 13px;
+      color: var(--sc-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    #siteClosedOverlay .sc-count-note strong {
+      color: var(--sc-ink);
+      font-weight: 700;
+    }
+    /* Physical Lab Rubber Stamp Graphic */
+    #siteClosedOverlay .sc-stamp-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 152px;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1.5px dashed #cfd3c9;
+      background: var(--sc-soft);
+      cursor: pointer;
+      transition: border-color 160ms ease, background-color 160ms ease;
+      user-select: none;
+    }
+    #siteClosedOverlay .sc-stamp-slot:hover {
+      border-color: var(--sc-accent);
+      background: var(--sc-accent-soft);
+    }
+    #siteClosedOverlay .sc-stamp-svg {
+      width: 132px;
+      height: 132px;
+      color: var(--sc-accent);
+      opacity: 0.9;
+      transform: rotate(var(--st-rot, -10deg)) scale(1);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+    }
+    #siteClosedOverlay .sc-stamp-slot.is-idle .sc-stamp-svg {
+      opacity: 0.38;
+      transform: rotate(-10deg) scale(0.96);
+    }
+    #siteClosedOverlay .sc-stamp-slot.is-slam .sc-stamp-svg {
+      animation: scStampSlam 340ms cubic-bezier(0.2, 1.35, 0.4, 1);
+    }
+    #siteClosedOverlay .sc-stamp-hint {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sc-muted);
+      text-align: center;
+    }
+    /* Tab 2: Interactive 13 Tests Checklist */
+    #siteClosedOverlay .sc-list-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    #siteClosedOverlay .sc-list-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--sc-ink);
+    }
+    #siteClosedOverlay .sc-list-sub {
+      font-size: 12.5px;
+      color: var(--sc-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    #siteClosedOverlay .sc-progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--sc-soft);
+      border: 1px solid var(--sc-line);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    #siteClosedOverlay .sc-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--sc-accent);
+      transform-origin: left center;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #siteClosedOverlay .sc-checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(186px, 1fr));
+      gap: 7px;
+    }
+    #siteClosedOverlay .sc-check-item {
+      appearance: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6.5px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--sc-line);
+      background: var(--sc-paper);
+      color: var(--sc-ink);
+      font-family: var(--sc-font);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    #siteClosedOverlay .sc-check-item:hover {
+      border-color: #bfc4ba;
+      background: var(--sc-soft);
+    }
+    #siteClosedOverlay .sc-check-item[aria-checked="true"] {
+      border-color: var(--sc-accent);
+      background: var(--sc-accent-soft);
+      font-weight: 600;
+    }
+    #siteClosedOverlay .sc-check-box {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      border-radius: 3px;
+      border: 1.5px solid #9ca3af;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--sc-paper);
+      color: #ffffff;
+    }
+    #siteClosedOverlay .sc-check-item[aria-checked="true"] .sc-check-box {
+      border-color: var(--sc-accent);
+      background: var(--sc-accent);
+    }
+    /* Tab 3: Ready-to-copy thank-you message */
+    #siteClosedOverlay .sc-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    #siteClosedOverlay .sc-chip {
+      appearance: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--sc-line);
+      background: var(--sc-paper);
+      color: var(--sc-body);
+      font-family: var(--sc-font);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    #siteClosedOverlay .sc-chip:hover {
+      background: var(--sc-soft);
+    }
+    #siteClosedOverlay .sc-chip[aria-pressed="true"] {
+      border-color: var(--sc-accent);
+      background: var(--sc-accent);
+      color: #ffffff;
+    }
+    #siteClosedOverlay .sc-msg-box {
+      width: 100%;
+      min-height: 92px;
+      padding: 12px 14px;
+      border-radius: 5px;
+      border: 1px solid var(--sc-line);
+      background: var(--sc-soft);
+      color: var(--sc-ink);
+      font-family: var(--sc-font);
+      font-size: 13.5px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+    #siteClosedOverlay .sc-msg-box:focus {
+      outline: 2px solid var(--sc-accent);
+      outline-offset: 1px;
+      background: var(--sc-paper);
+    }
+    #siteClosedOverlay .sc-copy-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    #siteClosedOverlay .sc-copy-hint {
+      font-size: 12.5px;
       color: var(--sc-muted);
     }
-    #siteClosedOverlay .sc-note strong {
-      display: block;
-      margin-bottom: 6px;
-      font-weight: 600;
-      color: var(--sc-ink);
-      font-size: 14.5px;
-    }
-    #siteClosedOverlay .sc-foot {
+    /* Footer */
+    #siteClosedOverlay .sc-footer {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2px 20px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
       gap: 6px 16px;
-      margin-top: 16px;
+      font-size: 12.5px;
+      color: var(--sc-muted);
+    }
+    #siteClosedOverlay .sc-wm-foot {
+      font-weight: 700;
+      color: var(--sc-accent);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    /* Fullscreen Photo Lightbox */
+    #siteClosedOverlay .sc-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: rgba(23, 25, 28, 0.88);
+    }
+    #siteClosedOverlay .sc-lightbox.is-open {
+      display: flex;
+    }
+    #siteClosedOverlay .sc-lb-frame {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      background: var(--sc-paper);
+      padding: 12px 12px 14px;
+      border-radius: 4px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+    #siteClosedOverlay .sc-lb-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 76vh;
+      object-fit: contain;
+      background: #e2e4dd;
+    }
+    #siteClosedOverlay .sc-lb-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      padding-top: 10px;
       font-size: 13px;
       color: var(--sc-muted);
     }
-    #siteClosedOverlay .sc-wm {
-      font-size: 13.5px;
+    #siteClosedOverlay .sc-lb-close {
+      appearance: none;
+      border: 1px solid var(--sc-line);
+      background: var(--sc-paper);
+      color: var(--sc-ink);
+      font-family: var(--sc-font);
+      font-size: 12.5px;
       font-weight: 600;
-      color: var(--sc-accent);
-      letter-spacing: -0.01em;
-      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
     }
-    @media (max-width: 680px) {
-      html.site-closed #siteClosedOverlay {
-        padding: 14px 12px 20px;
-        align-items: flex-start;
+    #siteClosedOverlay .sc-lb-close:hover {
+      background: var(--sc-soft);
+    }
+    @keyframes scStampSlam {
+      0% { transform: rotate(var(--st-rot, -10deg)) scale(1.38); opacity: 0.35; }
+      60% { transform: rotate(var(--st-rot, -10deg)) scale(0.94); opacity: 1; }
+      100% { transform: rotate(var(--st-rot, -10deg)) scale(1); opacity: 0.92; }
+    }
+    @media (max-width: 720px) {
+      #siteClosedOverlay .sc-bar {
+        padding: 12px 14px 8px;
       }
-      #siteClosedOverlay .sc-page {
+      #siteClosedOverlay .sc-main {
+        padding: 4px 14px 14px;
+        gap: 12px;
+      }
+      #siteClosedOverlay .sc-print {
+        padding: 8px 8px 11px;
+      }
+      #siteClosedOverlay .sc-print-meta {
+        padding-top: 9px;
+      }
+      #siteClosedOverlay .sc-print-sign {
+        font-size: 20px;
+      }
+      #siteClosedOverlay .sc-panel {
         padding: 18px 16px 18px;
       }
-      #siteClosedOverlay .sc-top {
-        font-size: 12.5px;
-        padding-bottom: 12px;
-      }
-      #siteClosedOverlay .sc-figure {
-        margin-top: 14px;
-      }
-      #siteClosedOverlay .sc-caption {
-        font-size: 12px;
-      }
-      #siteClosedOverlay .sc-grid {
+      #siteClosedOverlay .sc-thanks-layout {
         grid-template-columns: minmax(0, 1fr);
-        gap: 18px;
-        margin-top: 20px;
-        padding-bottom: 18px;
+        gap: 16px;
       }
-      #siteClosedOverlay .sc-heading {
-        font-size: 1.45rem;
+      #siteClosedOverlay .sc-stamp-slot {
+        min-height: 118px;
+        flex-direction: row;
+        gap: 14px;
+        justify-content: center;
       }
-      #siteClosedOverlay .sc-text {
-        font-size: 14px;
+      #siteClosedOverlay .sc-stamp-svg {
+        width: 92px;
+        height: 92px;
       }
-      #siteClosedOverlay .sc-note {
-        padding-left: 14px;
-        font-size: 13.5px;
+      #siteClosedOverlay .sc-stamp-hint {
+        margin-top: 0;
+        text-align: left;
+        max-width: 150px;
       }
-      #siteClosedOverlay .sc-foot {
-        margin-top: 14px;
-        font-size: 12.5px;
+      #siteClosedOverlay .sc-footer {
+        padding: 0 14px 16px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #siteClosedOverlay .sc-print,
+      #siteClosedOverlay .sc-photo-box img,
+      #siteClosedOverlay .sc-sheen,
+      #siteClosedOverlay .sc-progress-fill,
+      #siteClosedOverlay .sc-stamp-svg {
+        transition: none !important;
+        animation: none !important;
       }
     }
     @media print {
       html.site-closed,
       html.site-closed #siteClosedOverlay {
-        background: var(--sc-surface) !important;
-        padding: 0 !important;
-        min-height: auto !important;
+        background: #fff !important;
       }
-      #siteClosedOverlay .sc-page {
-        border: 0 !important;
-        border-top: 2px solid var(--sc-accent) !important;
-        max-width: 100% !important;
-        padding: 16px 0 !important;
+      #siteClosedOverlay .sc-bar-actions,
+      #siteClosedOverlay .sc-seg,
+      #siteClosedOverlay .sc-tabs,
+      #siteClosedOverlay .sc-actions-row,
+      #siteClosedOverlay .sc-lightbox,
+      #scConfettiCanvas {
+        display: none !important;
       }
     }
   </style>
@@ -4990,47 +5513,458 @@ renderAll();
 </div>
 <div id="printReportContainer" aria-hidden="true"></div>
   <main id="siteClosedOverlay" aria-label="Penutupan Praktikum Mekanika Tanah">
-    <div class="sc-page">
-      <header class="sc-top">
-        <span><strong>Kelompok 7</strong>, Teknik Sipil Universitas Jambi</span>
-        <span class="sc-status">Praktikum selesai</span>
-      </header>
+    <canvas id="scConfettiCanvas" aria-hidden="true"></canvas>
 
-      <figure class="sc-figure">
-        <img id="scBannerImg" class="sc-photo" src="" alt="Foto bersama Kelompok 7 dan Asisten Dosen di depan Laboratorium Geoteknik UNJA" />
-        <figcaption class="sc-caption">
-          Foto bersama Kelompok 7 dan Asisten Dosen di depan Laboratorium Geoteknik, Universitas Jambi.
-        </figcaption>
-      </figure>
+    <header class="sc-bar">
+      <div class="sc-brand">
+        <strong>Kelompok 7</strong>
+        <span>Teknik Sipil Universitas Jambi</span>
+      </div>
+      <div class="sc-bar-actions">
+        <button id="scBtnZoom" type="button" class="sc-btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          Perbesar
+        </button>
+        <a id="scBtnDownload" class="sc-btn-sm" download="Foto-Kelompok-7-Asdos-Mektan-UNJA.jpg" href="#">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Simpan foto
+        </a>
+      </div>
+    </header>
 
-      <div class="sc-grid">
-        <section>
-          <h1 class="sc-heading">Terima kasih, Asdos Aril dan Asdos Depsa.</h1>
-          <p class="sc-text">
-            Terima kasih banyak sudah membimbing, mengarahkan, dan sabar mendampingi kami dari awal pengujian di lapangan sampai laporan selesai. Semoga sehat selalu dan sukses terus ke depannya.
-          </p>
-        </section>
-
-        <aside class="sc-note">
-          <strong>Praktikum Mekanika Tanah telah selesai.</strong>
-          Website ini ditutup secara tampilan sebagai penanda berakhirnya praktikum. Seluruh kode perhitungan, grafik, form, dan halaman belajar tetap tersimpan di repositori.
-        </aside>
+    <div class="sc-main">
+      <div class="sc-print-stage">
+        <figure id="scPrintCard" class="sc-print" style="margin:0;">
+          <div id="scPhotoBox" class="sc-photo-box" role="button" tabindex="0" aria-label="Klik untuk memperbesar foto banner">
+            <img id="scBannerImg" src="" alt="Foto bersama Kelompok 7 dan Asisten Dosen di depan Laboratorium Geoteknik UNJA" />
+            <div class="sc-sheen" aria-hidden="true"></div>
+          </div>
+          <figcaption class="sc-print-meta">
+            <div class="sc-print-left">
+              <div class="sc-seg" role="group" aria-label="Tone tampilan foto">
+                <button type="button" data-filter="normal" aria-pressed="true">Asli</button>
+                <button type="button" data-filter="vintage" aria-pressed="false">Klasik</button>
+                <button type="button" data-filter="mono" aria-pressed="false">Monokrom</button>
+              </div>
+              <span class="sc-caption">Foto bersama Kelompok 7 dan Asisten Dosen, Lab. Geoteknik UNJA</span>
+            </div>
+            <span class="sc-print-sign" aria-label="Watermark by Guntur">by Guntur</span>
+          </figcaption>
+        </figure>
       </div>
 
-      <footer class="sc-foot">
-        <span>Praktikum Mekanika Tanah, Kelompok 7 UNJA</span>
-        <span class="sc-wm">by Guntur</span>
-      </footer>
+      <section class="sc-sheet" aria-label="Kartu ucapan dan arsip praktikum">
+        <div class="sc-tabs" role="tablist" aria-label="Menu halaman penutupan">
+          <button type="button" class="sc-tab" role="tab" id="scTabThanks" aria-controls="scPanelThanks" aria-selected="true" data-tab="thanks">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            Terima kasih
+          </button>
+          <button type="button" class="sc-tab" role="tab" id="scTabTests" aria-controls="scPanelTests" aria-selected="false" data-tab="tests">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            13 Uji selesai
+          </button>
+          <button type="button" class="sc-tab" role="tab" id="scTabMsg" aria-controls="scPanelMsg" aria-selected="false" data-tab="msg">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Salin ucapan
+          </button>
+        </div>
+
+        <div id="scPanelThanks" class="sc-panel is-active" role="tabpanel" aria-labelledby="scTabThanks">
+          <div class="sc-thanks-layout">
+            <div>
+              <h1 class="sc-heading">Terima kasih, Asdos Aril dan Asdos Depsa.</h1>
+              <p class="sc-copy">
+                Praktikum Mekanika Tanah sudah selesai. Terima kasih banyak atas bimbingan, arahan, waktu, dan kesabarannya dari lapangan sampai laporan rampung. Website ini ditutup secara tampilan saja, sementara kode dan data tetap tersimpan utuh.
+              </p>
+              <div class="sc-actions-row">
+                <button id="scBtnStamp" type="button" class="sc-btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20h14"/><path d="M7 16h10l-1-4H8l-1 4z"/><path d="M12 12V7a3 3 0 1 1 3-3"/></svg>
+                  Cap selesai &amp; beri apresiasi
+                </button>
+                <span id="scCountText" class="sc-count-note">Klik stempel atau tombol untuk memberi apresiasi.</span>
+              </div>
+            </div>
+
+            <div id="scStampSlot" class="sc-stamp-slot" role="button" tabindex="0" aria-label="Klik untuk memberi cap stempel selesai">
+              <svg class="sc-stamp-svg" viewBox="0 0 140 140" aria-hidden="true">
+                <circle cx="70" cy="70" r="62" fill="none" stroke="currentColor" stroke-width="3.2"/>
+                <circle cx="70" cy="70" r="54" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <line x1="20" y1="54" x2="120" y2="54" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="20" y1="86" x2="120" y2="86" stroke="currentColor" stroke-width="1.4"/>
+                <text x="70" y="38" text-anchor="middle" fill="currentColor" font-size="8" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">LAB. GEOTEKNIK</text>
+                <text x="70" y="48" text-anchor="middle" fill="currentColor" font-size="7.4" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">UNJA</text>
+                <text x="70" y="75.5" text-anchor="middle" fill="currentColor" font-size="18.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">SELESAI</text>
+                <text x="70" y="100" text-anchor="middle" fill="currentColor" font-size="7.8" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">ARIL &amp; DEPSA</text>
+                <text x="70" y="110.5" text-anchor="middle" fill="currentColor" font-size="6.8" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">KELOMPOK 7</text>
+              </svg>
+              <div id="scStampHint" class="sc-stamp-hint">Klik untuk cap ulang</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="scPanelTests" class="sc-panel" role="tabpanel" aria-labelledby="scTabTests">
+          <div class="sc-list-head">
+            <div>
+              <div class="sc-list-title">Daftar 13 pengujian praktikum</div>
+              <div id="scCheckSummary" class="sc-list-sub">13 dari 13 ditandai selesai</div>
+            </div>
+            <button id="scBtnToggleAll" type="button" class="sc-btn-sm">Buka centang semua</button>
+          </div>
+          <div class="sc-progress-track" aria-hidden="true">
+            <div id="scProgressFill" class="sc-progress-fill"></div>
+          </div>
+          <div id="scChecklist" class="sc-checklist" role="group" aria-label="Daftar uji praktikum"></div>
+        </div>
+
+        <div id="scPanelMsg" class="sc-panel" role="tabpanel" aria-labelledby="scTabMsg">
+          <div class="sc-chips" role="group" aria-label="Pilih penerima ucapan">
+            <button type="button" class="sc-chip" data-to="both" aria-pressed="true">Asdos Aril &amp; Depsa</button>
+            <button type="button" class="sc-chip" data-to="aril" aria-pressed="false">Asdos Aril</button>
+            <button type="button" class="sc-chip" data-to="depsa" aria-pressed="false">Asdos Depsa</button>
+          </div>
+          <textarea id="scMsgBox" class="sc-msg-box" aria-label="Teks ucapan terima kasih"></textarea>
+          <div class="sc-copy-row">
+            <span id="scCopyHint" class="sc-copy-hint">Teks bisa langsung diedit lalu disalin untuk dikirim ke grup atau chat pribadi.</span>
+            <button id="scBtnCopy" type="button" class="sc-btn-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span id="scCopyLabel">Salin ucapan</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="sc-footer">
+      <span>Ditutup secara tampilan saja; seluruh kode dan data Kelompok 7 tetap utuh di repositori.</span>
+      <span class="sc-wm-foot">by Guntur</span>
+    </footer>
+
+    <div id="scLightbox" class="sc-lightbox" role="dialog" aria-modal="true" aria-label="Foto banner ukuran penuh">
+      <div class="sc-lb-frame">
+        <img id="scLbImg" alt="Foto bersama Kelompok 7 dan Asisten Dosen ukuran penuh" />
+        <div class="sc-lb-bar">
+          <span>Foto bersama Kelompok 7 dan Asisten Dosen, Lab. Geoteknik Universitas Jambi</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <a id="scLbDownload" class="sc-btn-sm" download="Foto-Kelompok-7-Asdos-Mektan-UNJA.jpg" href="#">Simpan foto</a>
+            <button id="scLbClose" type="button" class="sc-lb-close">Tutup</button>
+          </div>
+        </div>
+      </div>
     </div>
   </main>
   <script id="siteClosedInit">
     (function () {
       if (!window.SITE_CLOSED) return;
-      var target = document.getElementById('scBannerImg');
-      var source = document.querySelector('img[alt*="Foto Kelompok 7"]');
-      if (target && source && source.getAttribute('src')) {
-        target.setAttribute('src', source.getAttribute('src'));
+      var STORE_KEY = 'k7_closing_state_v1';
+      var GROUP_LABEL = 'Kelompok 7';
+      var TESTS = [
+        '2.1 Sondir (CPT)',
+        '2.4 Sand Cone',
+        '3.1.1 Kadar Air',
+        '3.1.2 Berat Spesifik',
+        '3.2 Batas Atterberg',
+        '3.3 Analisa Saringan',
+        '3.4 Analisa Hidrometer',
+        '3.5 Pemadatan (Proctor)',
+        '3.6 CBR Laboratorium',
+        '3.7 Konsolidasi',
+        '3.8 Kuat Tekan Bebas',
+        '3.9 Kuat Geser Langsung',
+        '3.11 Permeabilitas'
+      ];
+
+      var bannerImg = document.getElementById('scBannerImg');
+      var sourceImg = document.querySelector('img[alt*="Foto Kelompok 7"]');
+      if (bannerImg && sourceImg && sourceImg.getAttribute('src')) {
+        bannerImg.setAttribute('src', sourceImg.getAttribute('src'));
       }
+      var bannerSrc = bannerImg ? bannerImg.getAttribute('src') : '';
+      var dlBtn = document.getElementById('scBtnDownload');
+      var lbDl = document.getElementById('scLbDownload');
+      var lbImg = document.getElementById('scLbImg');
+      if (bannerSrc) {
+        if (dlBtn) dlBtn.setAttribute('href', bannerSrc);
+        if (lbDl) lbDl.setAttribute('href', bannerSrc);
+        if (lbImg) lbImg.setAttribute('src', bannerSrc);
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { count: 0, filter: 'normal', done: TESTS.map(function () { return true; }) };
+      }
+      function saveState(st) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) {}
+      }
+      var state = loadState();
+      if (!Array.isArray(state.done) || state.done.length !== TESTS.length) {
+        state.done = TESTS.map(function () { return true; });
+      }
+      if (typeof state.count !== 'number' || state.count < 0) state.count = 0;
+
+      // 1. Photo filter switcher
+      var photoBox = document.getElementById('scPhotoBox');
+      var filterBtns = document.querySelectorAll('#siteClosedOverlay .sc-seg button');
+      function applyFilter(f) {
+        state.filter = f;
+        photoBox.classList.remove('is-vintage', 'is-mono');
+        if (f === 'vintage') photoBox.classList.add('is-vintage');
+        if (f === 'mono') photoBox.classList.add('is-mono');
+        filterBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-filter') === f ? 'true' : 'false');
+        });
+        saveState(state);
+      }
+      filterBtns.forEach(function (b) {
+        b.addEventListener('click', function () { applyFilter(b.getAttribute('data-filter')); });
+      });
+      applyFilter(state.filter || 'normal');
+
+      // 2. Subtle physical 3D tilt & sheen following cursor
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var printCard = document.getElementById('scPrintCard');
+      if (printCard && !reduceMotion) {
+        printCard.addEventListener('pointermove', function (e) {
+          if (e.pointerType !== 'mouse') return;
+          var r = printCard.getBoundingClientRect();
+          var x = (e.clientX - r.left) / r.width;
+          var y = (e.clientY - r.top) / r.height;
+          var rx = (0.5 - y) * 5;
+          var ry = (x - 0.5) * 5;
+          printCard.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+          printCard.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+          printCard.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+        });
+        printCard.addEventListener('pointerleave', function () {
+          printCard.style.transform = '';
+        });
+      }
+
+      // 3. Lightbox
+      var lb = document.getElementById('scLightbox');
+      var btnZoom = document.getElementById('scBtnZoom');
+      var lbClose = document.getElementById('scLbClose');
+      function openLb() {
+        lb.classList.add('is-open');
+        lbClose.focus();
+      }
+      function closeLb() {
+        lb.classList.remove('is-open');
+        btnZoom.focus();
+      }
+      btnZoom.addEventListener('click', openLb);
+      photoBox.addEventListener('click', openLb);
+      photoBox.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(); }
+      });
+      lbClose.addEventListener('click', closeLb);
+      lb.addEventListener('click', function (e) {
+        if (e.target === lb) closeLb();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && lb.classList.contains('is-open')) closeLb();
+      });
+
+      // 4. Tabs
+      var tabs = document.querySelectorAll('#siteClosedOverlay .sc-tab');
+      var panels = {
+        thanks: document.getElementById('scPanelThanks'),
+        tests: document.getElementById('scPanelTests'),
+        msg: document.getElementById('scPanelMsg')
+      };
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+          var id = t.getAttribute('data-tab');
+          tabs.forEach(function (o) {
+            o.setAttribute('aria-selected', o === t ? 'true' : 'false');
+          });
+          Object.keys(panels).forEach(function (k) {
+            panels[k].classList.toggle('is-active', k === id);
+          });
+        });
+      });
+
+      // 5. Flat paper confetti burst (respects reduced motion)
+      var canvas = document.getElementById('scConfettiCanvas');
+      var ctx = canvas.getContext('2d');
+      var particles = [];
+      var rafId = null;
+      var COLORS = ['#8c1d2c', '#b58428', '#2a5a44', '#4b5563', '#d6cfc2'];
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      function burst(originEl) {
+        if (reduceMotion) return;
+        var rect = originEl.getBoundingClientRect();
+        var cx = rect.left + rect.width / 2;
+        var cy = rect.top + rect.height / 2;
+        for (var i = 0; i < 34; i++) {
+          var angle = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.45;
+          var speed = 3 + Math.random() * 5.2;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 3.2,
+            w: 5 + Math.random() * 5,
+            h: 3 + Math.random() * 4,
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 0.25,
+            color: COLORS[i % COLORS.length],
+            life: 62 + Math.random() * 26
+          });
+        }
+        if (!rafId) rafId = requestAnimationFrame(tick);
+      }
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (var i = particles.length - 1; i >= 0; i--) {
+          var p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.16;
+          p.vx *= 0.985;
+          p.rot += p.vr;
+          p.life -= 1;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = Math.min(1, p.life / 24);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        if (particles.length > 0) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          rafId = null;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      // 6. Rubber Stamp + Local Appreciation Counter
+      var btnStamp = document.getElementById('scBtnStamp');
+      var stampSlot = document.getElementById('scStampSlot');
+      var countText = document.getElementById('scCountText');
+      var stampHint = document.getElementById('scStampHint');
+      function updateCountUi() {
+        if (state.count === 0) {
+          stampSlot.classList.add('is-idle');
+          stampHint.textContent = 'Klik untuk memberi cap selesai';
+          countText.textContent = 'Belum ada cap di perangkat ini.';
+        } else {
+          stampSlot.classList.remove('is-idle');
+          stampHint.textContent = 'Klik untuk cap ulang';
+          countText.innerHTML = 'Apresiasimu tercatat <strong>' + state.count + ' kali</strong> di browser ini.';
+        }
+      }
+      function slamStamp(originEl) {
+        state.count += 1;
+        saveState(state);
+        var deg = (-16 + Math.random() * 14).toFixed(1) + 'deg';
+        stampSlot.style.setProperty('--st-rot', deg);
+        stampSlot.classList.remove('is-idle', 'is-slam');
+        void stampSlot.offsetWidth;
+        stampSlot.classList.add('is-slam');
+        updateCountUi();
+        burst(originEl);
+      }
+      btnStamp.addEventListener('click', function () { slamStamp(btnStamp); });
+      stampSlot.addEventListener('click', function () { slamStamp(stampSlot); });
+      stampSlot.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); slamStamp(stampSlot); }
+      });
+      updateCountUi();
+
+      // 7. Interactive 13 Tests Checklist
+      var listEl = document.getElementById('scChecklist');
+      var summaryEl = document.getElementById('scCheckSummary');
+      var fillEl = document.getElementById('scProgressFill');
+      var toggleAllBtn = document.getElementById('scBtnToggleAll');
+      function renderChecklist() {
+        var doneCount = 0;
+        listEl.innerHTML = '';
+        TESTS.forEach(function (label, idx) {
+          var isDone = !!state.done[idx];
+          if (isDone) doneCount++;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sc-check-item';
+          btn.setAttribute('role', 'checkbox');
+          btn.setAttribute('aria-checked', isDone ? 'true' : 'false');
+          btn.innerHTML = '<span class="sc-check-box" aria-hidden="true">' +
+            (isDone ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : '') +
+            '</span><span>' + label + '</span>';
+          btn.addEventListener('click', function () {
+            state.done[idx] = !state.done[idx];
+            saveState(state);
+            renderChecklist();
+            if (state.done.every(Boolean)) burst(fillEl);
+          });
+          listEl.appendChild(btn);
+        });
+        summaryEl.textContent = doneCount + ' dari ' + TESTS.length + ' ditandai selesai';
+        fillEl.style.transform = 'scaleX(' + (doneCount / TESTS.length).toFixed(4) + ')';
+        toggleAllBtn.textContent = doneCount === TESTS.length ? 'Kosongkan centang' : 'Tandai semua selesai';
+      }
+      toggleAllBtn.addEventListener('click', function () {
+        var allDone = state.done.every(Boolean);
+        state.done = TESTS.map(function () { return !allDone; });
+        saveState(state);
+        renderChecklist();
+        if (!allDone) burst(toggleAllBtn);
+      });
+      renderChecklist();
+
+      // 8. Copyable Thank-You Message
+      var MESSAGES = {
+        both: 'Assalamualaikum dan selamat siang Asdos Aril & Asdos Depsa. Terima kasih banyak atas bimbingan, arahan, waktu, dan kesabarannya selama mendampingi kami (' + GROUP_LABEL + ') pada Praktikum Mekanika Tanah sampai selesai. Semoga sehat selalu dan sukses terus ke depannya.',
+        aril: 'Assalamualaikum dan selamat siang Asdos Aril. Terima kasih banyak atas bimbingan, arahan, dan kesabarannya selama mendampingi kami (' + GROUP_LABEL + ') pada Praktikum Mekanika Tanah sampai selesai. Semoga sehat selalu dan sukses terus ke depannya.',
+        depsa: 'Assalamualaikum dan selamat siang Asdos Depsa. Terima kasih banyak atas bimbingan, arahan, dan kesabarannya selama mendampingi kami (' + GROUP_LABEL + ') pada Praktikum Mekanika Tanah sampai selesai. Semoga sehat selalu dan sukses terus ke depannya.'
+      };
+      var msgBox = document.getElementById('scMsgBox');
+      var chipBtns = document.querySelectorAll('#siteClosedOverlay .sc-chip');
+      var btnCopy = document.getElementById('scBtnCopy');
+      var copyLabel = document.getElementById('scCopyLabel');
+      var copyHint = document.getElementById('scCopyHint');
+      msgBox.value = MESSAGES.both;
+      chipBtns.forEach(function (c) {
+        c.addEventListener('click', function () {
+          var to = c.getAttribute('data-to');
+          chipBtns.forEach(function (o) { o.setAttribute('aria-pressed', o === c ? 'true' : 'false'); });
+          msgBox.value = MESSAGES[to];
+          copyLabel.textContent = 'Salin ucapan';
+          copyHint.textContent = 'Teks bisa langsung diedit lalu disalin untuk dikirim.';
+        });
+      });
+      btnCopy.addEventListener('click', function () {
+        var txt = msgBox.value;
+        function done() {
+          copyLabel.textContent = 'Tersalin';
+          copyHint.textContent = 'Ucapan sudah disalin ke clipboard.';
+          setTimeout(function () { copyLabel.textContent = 'Salin ucapan'; }, 2200);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(done).catch(function () {
+            msgBox.select();
+            document.execCommand('copy');
+            done();
+          });
+        } else {
+          msgBox.select();
+          document.execCommand('copy');
+          done();
+        }
+      });
     })();
   </script>
 </body>
